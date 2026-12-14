@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!--
+  Jordvirke Likviditetsskabelon – importdialog.
+  Copyright (C) 2026 Humu5 Sapien ApS og Jordvirke
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 13px; color: #333; margin: 0; padding: 16px 20px; }
+    h3 { margin: 0 0 8px; font-size: 15px; color: #356853; }
+    .trin { margin-bottom: 16px; }
+    .info { background: #f3f3f3; padding: 8px 10px; border-radius: 4px; margin: 8px 0; }
+    .advarsel { background: #fce8b2; padding: 6px 10px; border-radius: 4px; margin: 4px 0; }
+    .fejl { background: #f4c7c3; padding: 8px 10px; border-radius: 4px; margin: 8px 0; }
+    .ok { background: #d9ead3; padding: 8px 10px; border-radius: 4px; margin: 8px 0; }
+    .roller { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; margin: 8px 0; }
+    .roller label { display: block; font-size: 11px; color: #666; margin-bottom: 2px; }
+    select, input[type=text] { width: 100%; padding: 4px; font-size: 13px; box-sizing: border-box; }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    th, td { border-bottom: 1px solid #e0e0e0; padding: 4px 6px; text-align: left; }
+    th { background: #356853; color: #fff; font-weight: bold; }
+    td.tal { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.skille td { text-align: center; color: #999; }
+    .knapper { margin-top: 14px; text-align: right; }
+    button { padding: 7px 16px; font-size: 13px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; margin-left: 6px; }
+    button.primaer { background: #356853; color: #fff; border-color: #356853; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    .skjult { display: none; }
+    .lille { font-size: 11px; color: #666; }
+  </style>
+</head>
+<body>
+
+  <div class="trin" id="trin1">
+    <h3>1. Vælg bankudskrift</h3>
+    <p class="lille">Eksportér kontoudskriften fra din netbank som CSV-fil, og vælg den her.
+      Kolonnerne genkendes automatisk.</p>
+    <input type="file" id="fil" accept=".csv,.txt,text/csv">
+    <div id="status1"></div>
+  </div>
+
+  <div class="trin skjult" id="trin2">
+    <h3>2. Tjek genkendelsen</h3>
+    <div class="info" id="opsummering"></div>
+    <div id="advarsler"></div>
+
+    <div class="roller">
+      <div><label>Dato</label><select data-rolle="dato"></select></div>
+      <div><label>Tekst</label><select data-rolle="tekst"></select></div>
+      <div><label>Beløb (én kolonne med fortegn)</label><select data-rolle="beloeb"></select></div>
+      <div><label>Saldo</label><select data-rolle="saldo"></select></div>
+      <div><label>Ind (kun ved to kolonner)</label><select data-rolle="ind"></select></div>
+      <div><label>Ud (kun ved to kolonner)</label><select data-rolle="ud"></select></div>
+      <div><label>Transaktions-ID</label><select data-rolle="id"></select></div>
+      <div><label>Bank</label><input type="text" id="bank" placeholder="Fx Merkur"></div>
+    </div>
+
+    <table>
+      <thead><tr><th>Dato</th><th>Tekst</th><th style="text-align:right">Beløb</th><th style="text-align:right">Saldo</th></tr></thead>
+      <tbody id="eksempel"></tbody>
+    </table>
+    <p class="lille">Viser de første og sidste rækker. Dubletter, der allerede findes i Realiseret, springes over ved import.</p>
+  </div>
+
+  <div class="trin skjult" id="trin3">
+    <h3>3. Resultat</h3>
+    <div id="resultat"></div>
+  </div>
+
+  <div class="knapper">
+    <button id="annuller" onclick="google.script.host.close()">Annullér</button>
+    <button id="importer" class="primaer" disabled onclick="importer()">Importér</button>
+  </div>
+
+<script>
+  var csvTekst = '';
+  var filnavn = '';
+  var overskrifter = [];
+  var ROLLER = ['dato', 'tekst', 'beloeb', 'saldo', 'ind', 'ud', 'id'];
+
+  document.getElementById('fil').addEventListener('change', function (e) {
+    var fil = e.target.files[0];
+    if (!fil) return;
+    filnavn = fil.name;
+    vis('status1', '<div class="info">Læser filen …</div>');
+    var laeser = new FileReader();
+    laeser.onload = function () {
+      csvTekst = dekod(laeser.result);
+      analyser(null);
+    };
+    laeser.onerror = function () { vis('status1', '<div class="fejl">Filen kunne ikke læses.</div>'); };
+    laeser.readAsArrayBuffer(fil);
+  });
+
+  // UTF-8 først. Hvis filen ikke er gyldig UTF-8, bruges Windows-1252 (ældre netbanker).
+  function dekod(buffer) {
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    } catch (e) {
+      return new TextDecoder('windows-1252').decode(buffer);
+    }
+  }
+
+  function analyser(rettelser) {
+    knap(false);
+    google.script.run
+      .withSuccessHandler(visAnalyse)
+      .withFailureHandler(function (err) { vis('status1', '<div class="fejl">Fejl: ' + esc(err.message) + '</div>'); })
+      .analyserCsv(csvTekst, rettelser);
+  }
+
+  function visAnalyse(r) {
+    vis('status1', '');
+    document.getElementById('trin2').classList.remove('skjult');
+    if (r.overskrifter && r.overskrifter.length) {
+      overskrifter = r.overskrifter;
+      fyldDropdowns(r.mapping);
+    }
+    if (r.fejl) {
+      vis('opsummering', '');
+      vis('advarsler', '<div class="fejl">' + esc(r.fejl) + '</div>');
+      vis('eksempel', '');
+      return;
+    }
+    if (!document.getElementById('bank').value) document.getElementById('bank').value = r.bank || '';
+    vis('opsummering',
+      '<b>' + r.antal + ' transaktioner</b> fra ' + r.periode[0] + ' til ' + r.periode[1] +
+      (r.sprunget ? ' (' + r.sprunget + ' linjer sprunget over)' : '') +
+      '<br><span class="lille">Separator: ' + r.separator + ' · Datoformat: ' + r.datoformat +
+      ' · Decimaltegn: ' + r.decimal + (r.bank ? ' · Genkendt som ' + esc(r.bank) : '') + '</span>');
+    vis('advarsler', (r.advarsler || []).map(function (a) { return '<div class="advarsel">' + esc(a) + '</div>'; }).join(''));
+
+    var html = '';
+    r.eksempel.forEach(function (e, i) {
+      if (r.antal > 8 && i === 5) html += '<tr class="skille"><td colspan="4">…</td></tr>';
+      html += '<tr><td>' + e.dato + '</td><td>' + esc(e.tekst) + '</td><td class="tal">' + kr(e.beloeb) +
+        '</td><td class="tal">' + (e.saldo === null ? '' : kr(e.saldo)) + '</td></tr>';
+    });
+    vis('eksempel', html);
+    knap(r.antal > 0);
+  }
+
+  function fyldDropdowns(mapping) {
+    document.querySelectorAll('select[data-rolle]').forEach(function (sel) {
+      var rolle = sel.getAttribute('data-rolle');
+      var html = '<option value="-1">(ingen)</option>';
+      overskrifter.forEach(function (h, i) {
+        html += '<option value="' + i + '">' + esc(h || ('Kolonne ' + (i + 1))) + '</option>';
+      });
+      sel.innerHTML = html;
+      sel.value = mapping && mapping[rolle] !== undefined ? String(mapping[rolle]) : '-1';
+      sel.onchange = function () { analyser(hentRettelser()); };
+    });
+  }
+
+  function hentRettelser() {
+    var r = {};
+    document.querySelectorAll('select[data-rolle]').forEach(function (sel) {
+      r[sel.getAttribute('data-rolle')] = Number(sel.value);
+    });
+    return r;
+  }
+
+  function importer() {
+    knap(false);
+    document.getElementById('annuller').disabled = true;
+    vis('resultat', '<div class="info">Importerer …</div>');
+    document.getElementById('trin3').classList.remove('skjult');
+    google.script.run
+      .withSuccessHandler(visResultat)
+      .withFailureHandler(function (err) {
+        vis('resultat', '<div class="fejl">Fejl: ' + esc(err.message) + '</div>');
+        document.getElementById('annuller').disabled = false;
+      })
+      .importerCsv(csvTekst, filnavn, hentRettelser(), document.getElementById('bank').value);
+  }
+
+  function visResultat(r) {
+    var annuller = document.getElementById('annuller');
+    annuller.disabled = false;
+    annuller.textContent = 'Luk';
+    if (r.fejl) { vis('resultat', '<div class="fejl">' + esc(r.fejl) + '</div>'); return; }
+    var html = '<div class="ok"><b>' + r.importeret + ' nye transaktioner importeret</b> fra ' + esc(r.bank) + '.';
+    if (r.dubletter) html += '<br>' + r.dubletter + ' fandtes allerede og blev sprunget over.';
+    if (r.sprunget) html += '<br>' + r.sprunget + ' linjer uden gyldig dato eller med status "reserveret" blev sprunget over.';
+    html += '</div>';
+    var s = r.saldoTjek;
+    if (s && s.muligt) {
+      if (s.afvigelser === 0) {
+        html += '<div class="ok">Saldoen stemmer ✓ Slutsaldo ' + kr(s.slutsaldo) + ' kr. pr. ' + s.slutdato + '.</div>';
+      } else {
+        html += '<div class="advarsel">⚠ Saldoen stemmer ikke i ' + s.afvigelser + ' tilfælde. Det kan skyldes rækkefølgen ' +
+          'inden for samme dag eller manglende transaktioner. Slutsaldo ifølge banken: ' + kr(s.slutsaldo) + ' kr. pr. ' + s.slutdato + '.</div>';
+      }
+    }
+    html += '<p class="lille">Næste skridt: Vælg kategori og moms for de nye rækker i fanen Realiseret.</p>';
+    vis('resultat', html);
+    document.getElementById('importer').classList.add('skjult');
+  }
+
+  function knap(aktiv) { document.getElementById('importer').disabled = !aktiv; }
+  function vis(id, html) { document.getElementById(id).innerHTML = html; }
+  function kr(n) {
+    return Number(n).toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ Skabelonen kopieres via et `/copy`-link fra [humus-sapien.com](https://www.humus
 |---|---|
 | `src/` | Apps Script-kode, der er bundet til skabelonen (import af bankudskrifter, månedsmarkør) |
 | `docs/` | Teknisk dokumentation og testede bankformater |
+| `tests/` | Test af CSV-genkendelsen med syntetiske data (`node tests/genkendelse.test.js`) |
 | `CHANGELOG.md` | Ændringer pr. version |
 
 ## Udvikling
