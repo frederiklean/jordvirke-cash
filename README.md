@@ -36,4 +36,4 @@ Rettelser i koden når ikke ud til brugernes eksisterende kopier. Nye versioner 
 
 ## Licens
 
-Se [LICENSE](LICENSE).
+[Creative Commons Navngivelse-DelPåSammeVilkår 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/deed.da). Du må frit bruge, kopiere og tilpasse skabelonen, også kommercielt, så længe du krediterer Jordvirke og Humu5 Sapien og deler dine ændringer under samme licens. Se [LICENSE](LICENSE).
