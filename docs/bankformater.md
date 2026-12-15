@@ -2,29 +2,28 @@
 
 Importen genkender CSV-formatet automatisk. Tabellen her dokumenterer de formater, der er testet.
 
-| Felt | Lunar | Danske Bank |
-|---|---|---|
-| Header-linje | `Dato,Tid,Titel,Beløb,Balance,Transaktions-ID` | `"Dato";"Kategori";"Underkategori";"Tekst";"Beløb";"Saldo";"Status";"Afstemt"` |
-| Separator | Komma | Semikolon |
-| Tegnsæt | UTF-8 | UTF-8 (uden BOM, CRLF) |
-| Datoformat | DD.MM.YYYY | DD.MM.YYYY |
-| Dato / tekst / beløb / saldo | A / C / D / E | A / D / E / F |
-| Tid | B (HH.MM) | – |
-| Transaktions-ID | F | – |
-| Beløb | Én kolonne, minus foran, decimalkomma, tusindtalspunktum | Samme |
-| Sortering | Nyeste først | Ældste først |
-| Sidst testet | 14-12-2026 | 14-12-2026 |
+| Felt | Lunar | Danske Bank | Merkur Andelskasse |
+|---|---|---|---|
+| Header-linje | `Dato,Tid,Titel,Beløb,Balance,Transaktions-ID` | `"Dato";"Kategori";"Underkategori";"Tekst";"Beløb";"Saldo";"Status";"Afstemt"` | `Dato;Tekst;Rente fra;Beløb;Saldo` |
+| Separator | Komma | Semikolon | Semikolon |
+| Tegnsæt | UTF-8 | UTF-8 (uden BOM, CRLF) | Windows-1252 |
+| Datoformat | DD.MM.YYYY | DD.MM.YYYY | DD.MM.YYYY |
+| Dato / tekst / beløb / saldo | A / C / D / E | A / D / E / F | A / B / D / E |
+| Tid | B (HH.MM) | – | – |
+| Transaktions-ID | F | – | – |
+| Beløb | Én kolonne, minus foran, decimalkomma, tusindtalspunktum | Samme | Samme (uden anførselstegn) |
+| Sortering | Nyeste først | Ældste først | Nyeste først |
+| Sidst testet | 14-12-2026 | 14-12-2026 | 15-12-2026 |
 
 ## Særlige forhold
 
 - **Lunar:** Beløb står i anførselstegn. Transaktions-ID kan have et suffiks. Samme saldo kan gå igen ved transaktioner med samme tidspunkt.
+- **Merkur Andelskasse:** Windows-1252-tegnsæt (æ, ø og å skal dekodes korrekt). "Rente fra" er rentedato og bruges ikke. Intet transaktions-ID.
 - **Danske Bank:** Intet transaktions-ID, så dublet-kontrol bruger dato + beløb + tekst + saldo. Bankens egne kategorier (B/C) har mellemrum til sidst og gemmes kun i rådata. Rækker med en anden status end "Udført" springes over. Testfilen er fra en privatkonto.
 
 ## Mangler
 
-Eksempelfiler fra Nordea, Jyske Bank, Sydbank, Arbejdernes Landsbank, Spar Nord, Nykredit, Merkur Andelskasse og Fælleskassen.
-
-**Merkur Andelskasse:** En fil er modtaget (kolonner: Dato, Tekst, Rente fra, Beløb, Saldo), men den var redigeret i et regneark, så datoerne var ødelagt (`15.45.46`). Afventer en uredigeret eksport.
+Eksempelfiler fra Nordea, Jyske Bank, Sydbank, Arbejdernes Landsbank, Spar Nord, Nykredit og Fælleskassen.
 
 ## Sådan indsendes en eksempelfil
 

@@ -47,7 +47,8 @@ var IKKE_GENNEMFOERT = /reserv|afvent|venter|pending|ikke udført/i;
 // Kendte banker genkendt ud fra overskrifterne (kun som forslag til banknavn).
 var KENDTE_BANKER = [
   { navn: 'Lunar', overskrifter: ['dato', 'tid', 'titel', 'beløb', 'balance', 'transaktions-id'] },
-  { navn: 'Danske Bank', overskrifter: ['dato', 'kategori', 'underkategori', 'tekst', 'beløb', 'saldo', 'status', 'afstemt'] }
+  { navn: 'Danske Bank', overskrifter: ['dato', 'kategori', 'underkategori', 'tekst', 'beløb', 'saldo', 'status', 'afstemt'] },
+  { navn: 'Merkur Andelskasse', overskrifter: ['dato', 'tekst', 'rente fra', 'beløb', 'saldo'] }
 ];
 
 var DATOFORMATER = [
