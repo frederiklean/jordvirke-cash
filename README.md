@@ -3,7 +3,7 @@
 **Formål:** Apps Script-koden i dette repo tilføjer følgende funktioner til Likviditetsskabelonen:
 
 - **Automatisk import af realiserede banktal** via kontoudskrift (CSV) til fanen Realiseret
-- **Automatisk markering af aktuel måned** i fanen Budget
+- **Automatisk markering af aktuel måned** i fanen Budget (endnu ikke implementeret)
 
 ## Om skabelonen
 
