@@ -54,7 +54,7 @@
       <div><label>Ind (kun ved to kolonner)</label><select data-rolle="ind"></select></div>
       <div><label>Ud (kun ved to kolonner)</label><select data-rolle="ud"></select></div>
       <div><label>Transaktions-ID</label><select data-rolle="id"></select></div>
-      <div><label>Bank</label><input type="text" id="bank" placeholder="Fx Merkur"></div>
+      <div><label>Bank (vælg eller skriv)</label><input type="text" id="bank" list="bankliste" placeholder="Vælg eller skriv banknavn" autocomplete="off"><datalist id="bankliste"></datalist></div>
     </div>
 
     <table>
@@ -124,7 +124,14 @@
       vis('eksempel', '');
       return;
     }
-    if (!document.getElementById('bank').value) document.getElementById('bank').value = r.bank || '';
+    var bankFelt = document.getElementById('bank');
+    document.getElementById('bankliste').innerHTML = (r.bankListe || []).map(function (n) {
+      return '<option value="' + esc(n) + '">';
+    }).join('');
+    if (!bankFelt.value) bankFelt.value = r.bank || '';
+    if (!bankFelt.value && r.bankMuligheder && r.bankMuligheder.length > 1) {
+      bankFelt.placeholder = 'Fx ' + r.bankMuligheder.join(' eller ');
+    }
     vis('opsummering',
       '<b>' + r.antal + ' transaktioner</b> fra ' + r.periode[0] + ' til ' + r.periode[1] +
       (r.sprunget ? ' (' + r.sprunget + ' linjer sprunget over)' : '') +
@@ -164,6 +171,12 @@
   }
 
   function importer() {
+    var bankFelt = document.getElementById('bank');
+    if (!bankFelt.value.trim()) {
+      vis('advarsler', '<div class="advarsel">Vælg eller skriv navnet på din bank, før du importerer.</div>');
+      bankFelt.focus();
+      return;
+    }
     knap(false);
     document.getElementById('annuller').disabled = true;
     vis('resultat', '<div class="info">Importerer …</div>');

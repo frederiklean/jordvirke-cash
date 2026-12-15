@@ -104,6 +104,8 @@ function analyserCsv(tekst, rettelser) {
     datoformat: a.datoformat,
     decimal: a.decimal === ',' ? 'Komma' : 'Punktum',
     bank: a.bank,
+    bankMuligheder: bankerMedFormat_(a.overskrifter),
+    bankListe: bankListe_(a.overskrifter),
     antal: rk.length,
     sprunget: a.sprunget,
     periode: rk.length ? [fmtDato_(rk[0].dato), fmtDato_(rk[rk.length - 1].dato)] : null,
@@ -431,15 +433,43 @@ function udfyldFraIndhold_(mapping, data, antalKol) {
   }
 }
 
-function gaetBank_(overskrifter) {
+/** Banker hvis kendte format matcher filens overskrifter. */
+function bankerMedFormat_(overskrifter) {
   var h = overskrifter.map(normaliser_);
   for (var i = 0; i < KENDTE_BANKER.length; i++) {
     var b = KENDTE_BANKER[i];
     if (b.overskrifter.length === h.length && b.overskrifter.every(function (x, j) { return x === h[j]; })) {
-      return b.navne.length === 1 ? b.navne[0] : '';
+      return b.navne.slice();
     }
   }
-  return '';
+  return [];
+}
+
+function gaetBank_(overskrifter) {
+  var navne = bankerMedFormat_(overskrifter);
+  return navne.length === 1 ? navne[0] : '';
+}
+
+/**
+ * Liste til bankvalget i dialogen: banker med samme format som filen først,
+ * derefter øvrige testede banker og banknavne, der allerede er brugt i Realiseret.
+ */
+function bankListe_(overskrifter) {
+  var liste = [];
+  function tilfoej(n) {
+    n = String(n || '').trim();
+    if (n && liste.indexOf(n) < 0) liste.push(n);
+  }
+  bankerMedFormat_(overskrifter).forEach(tilfoej);
+  KENDTE_BANKER.forEach(function (b) { b.navne.forEach(tilfoej); });
+  try {
+    var fane = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(FANE_REALISERET);
+    var sidste = fane ? sidsteRaekke_(fane) : 1;
+    if (sidste >= 2) fane.getRange(2, KOL.BANK, sidste - 1, 1).getValues().forEach(function (r) { tilfoej(r[0]); });
+  } catch (e) {
+    // Uden adgang til arket (fx i tests) bruges kun de kendte banker
+  }
+  return liste;
 }
 
 // ---------------------------------------------------------------------------
