@@ -45,10 +45,12 @@ var ROLLER = ['dato', 'tekst', 'beloeb', 'ind', 'ud', 'saldo', 'id', 'tid', 'sta
 var IKKE_GENNEMFOERT = /reserv|afvent|venter|pending|ikke udført/i;
 
 // Kendte banker genkendt ud fra overskrifterne (kun som forslag til banknavn).
+// Banker på samme platform (fx SDC) har identiske overskrifter. Står flere banker
+// på samme format, foreslås intet navn, og brugeren skriver det selv i dialogen.
 var KENDTE_BANKER = [
-  { navn: 'Lunar', overskrifter: ['dato', 'tid', 'titel', 'beløb', 'balance', 'transaktions-id'] },
-  { navn: 'Danske Bank', overskrifter: ['dato', 'kategori', 'underkategori', 'tekst', 'beløb', 'saldo', 'status', 'afstemt'] },
-  { navn: 'Merkur Andelskasse', overskrifter: ['dato', 'tekst', 'rente fra', 'beløb', 'saldo'] }
+  { navne: ['Lunar'], overskrifter: ['dato', 'tid', 'titel', 'beløb', 'balance', 'transaktions-id'] },
+  { navne: ['Danske Bank'], overskrifter: ['dato', 'kategori', 'underkategori', 'tekst', 'beløb', 'saldo', 'status', 'afstemt'] },
+  { navne: ['Merkur Andelskasse', 'Arbejdernes Landsbank'], overskrifter: ['dato', 'tekst', 'rente fra', 'beløb', 'saldo'] }
 ];
 
 var DATOFORMATER = [
@@ -433,7 +435,9 @@ function gaetBank_(overskrifter) {
   var h = overskrifter.map(normaliser_);
   for (var i = 0; i < KENDTE_BANKER.length; i++) {
     var b = KENDTE_BANKER[i];
-    if (b.overskrifter.length === h.length && b.overskrifter.every(function (x, j) { return x === h[j]; })) return b.navn;
+    if (b.overskrifter.length === h.length && b.overskrifter.every(function (x, j) { return x === h[j]; })) {
+      return b.navne.length === 1 ? b.navne[0] : '';
+    }
   }
   return '';
 }

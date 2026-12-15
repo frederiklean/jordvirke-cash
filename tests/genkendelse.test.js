@@ -31,8 +31,8 @@ tjek('Ind/Ud, linjer før overskrift og sumlinje', 'Kontoudtog\n\nBogført;Poste
 tjek('Uden overskrift, decimalpunktum, minus bagved', '03/11/2026,Seeds,125.50-,9874.50\n15/11/2026,Rent,2500.00-,7374.50\n',
   { mapping: { dato: 'Kolonne 1', tekst: 'Kolonne 2', beloeb: 'Kolonne 3', saldo: 'Kolonne 4' }, antal: 2, beloeb: [-125.5, -2500] });
 
-tjek('Merkur-format (rentedato ignoreres)', 'Dato;Tekst;Rente fra;Beløb;Saldo\r\n' +
+tjek('Merkur/Arbejdernes Landsbank-format (rentedato ignoreres)', 'Dato;Tekst;Rente fra;Beløb;Saldo\r\n' +
   '15.12.2026;MC debit køb;15.12.2026;-150,00;135.601,00\r\n14.12.2026;Elektriker;14.12.2026;-27.000,00;135.751,00\r\n',
-  { mapping: { dato: 'Dato', tekst: 'Tekst', beloeb: 'Beløb', saldo: 'Saldo' }, antal: 2, beloeb: [-27000, -150], bank: 'Merkur Andelskasse' });
+  { mapping: { dato: 'Dato', tekst: 'Tekst', beloeb: 'Beløb', saldo: 'Saldo' }, antal: 2, beloeb: [-27000, -150], bank: '' });  // Samme format som Arbejdernes Landsbank, så intet navnegæt
 
 console.log('Alle tests bestået');

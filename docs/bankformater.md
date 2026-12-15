@@ -2,7 +2,7 @@
 
 Importen genkender CSV-formatet automatisk. Tabellen her dokumenterer de formater, der er testet.
 
-| Felt | Lunar | Danske Bank | Merkur Andelskasse |
+| Felt | Lunar | Danske Bank | Merkur Andelskasse og Arbejdernes Landsbank |
 |---|---|---|---|
 | Header-linje | `Dato,Tid,Titel,Beløb,Balance,Transaktions-ID` | `"Dato";"Kategori";"Underkategori";"Tekst";"Beløb";"Saldo";"Status";"Afstemt"` | `Dato;Tekst;Rente fra;Beløb;Saldo` |
 | Separator | Komma | Semikolon | Semikolon |
@@ -13,17 +13,17 @@ Importen genkender CSV-formatet automatisk. Tabellen her dokumenterer de formate
 | Transaktions-ID | F | – | – |
 | Beløb | Én kolonne, minus foran, decimalkomma, tusindtalspunktum | Samme | Samme (uden anførselstegn) |
 | Sortering | Nyeste først | Ældste først | Nyeste først |
-| Sidst testet | 14-12-2026 | 14-12-2026 | 15-12-2026 |
+| Sidst testet | 14-12-2026 | 14-12-2026 | 15-12-2026 (begge) |
 
 ## Særlige forhold
 
 - **Lunar:** Beløb står i anførselstegn. Transaktions-ID kan have et suffiks. Samme saldo kan gå igen ved transaktioner med samme tidspunkt.
-- **Merkur Andelskasse:** Windows-1252-tegnsæt (æ, ø og å skal dekodes korrekt). "Rente fra" er rentedato og bruges ikke. Intet transaktions-ID.
+- **Merkur Andelskasse og Arbejdernes Landsbank:** Identisk format (sandsynligvis fælles bankplatform, SDC). Banknavnet kan derfor ikke genkendes automatisk, så brugeren skriver det i dialogen. Windows-1252-tegnsæt (æ, ø og å skal dekodes korrekt). "Rente fra" er rentedato og bruges ikke. Intet transaktions-ID.
 - **Danske Bank:** Intet transaktions-ID, så dublet-kontrol bruger dato + beløb + tekst + saldo. Bankens egne kategorier (B/C) har mellemrum til sidst og gemmes kun i rådata. Rækker med en anden status end "Udført" springes over. Testfilen er fra en privatkonto.
 
 ## Mangler
 
-Eksempelfiler fra Nordea, Jyske Bank, Sydbank, Arbejdernes Landsbank, Spar Nord, Nykredit og Fælleskassen.
+Eksempelfiler fra Nordea, Jyske Bank, Sydbank, Spar Nord, Nykredit og Fælleskassen. Andre SDC-banker forventes at bruge samme format som Merkur og Arbejdernes Landsbank.
 
 ## Sådan indsendes en eksempelfil
 
