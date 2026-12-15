@@ -1,5 +1,12 @@
 # Jordvirke Likviditetsskabelon (jordvirke-cash)
 
+**Formål:** Apps Script-koden i dette repo tilføjer følgende funktioner til Likviditetsskabelonen:
+
+- **Automatisk import af realiserede banktal** via kontoudskrift (CSV) til fanen Realiseret
+- **Automatisk markering af aktuel måned** i fanen Budget
+
+## Om skabelonen
+
 Likviditetsbudget i Google Sheets for små og mellemstore markedshaver i Danmark. Udviklet af Frederik Lean Hansen (Humu5 Sapien ApS) med støtte fra [Jordvirke](https://www.jordvirke.dk).
 
 Skabelonen hjælper jordbrugere med at:
