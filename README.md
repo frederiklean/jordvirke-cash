@@ -29,18 +29,30 @@ Skabelonen kopieres via et `/copy`-link fra [humus-sapien.com](https://www.humus
 | `tests/` | Test af CSV-genkendelsen med syntetiske data (`node tests/genkendelse.test.js`) |
 | `CHANGELOG.md` | Ændringer pr. version |
 
-## Udvikling
+## Installér koden i et ark
 
-Koden synkroniseres med det bundne Apps Script-projekt via [clasp](https://github.com/google/clasp):
+Brugere af skabelonen skal ikke gøre noget: Koden følger automatisk med, når skabelonen kopieres.
+
+Vil du selv lægge koden ind i et ark, så kopiér filerne manuelt:
+
+1. Åbn arket, og vælg **Udvidelser → Apps Script**.
+2. Erstat indholdet af `Code.gs` med [`src/Code.gs`](src/Code.gs).
+3. Tilføj en HTML-fil med navnet `Dialog`, og indsæt [`src/Dialog.html`](src/Dialog.html).
+4. Slå "Vis manifestfilen appsscript.json" til under ⚙️ Projektindstillinger, og indsæt [`src/appsscript.json`](src/appsscript.json).
+5. Gem, og genindlæs arket. Menuen **Realiseret** vises.
+
+## For udviklere (valgfrit): synkronisering med clasp
+
+Hvis du ændrer koden ofte, kan du bruge Googles kommandolinjeværktøj [clasp](https://github.com/google/clasp) til at sende filerne i `src/` direkte til Apps Script-projektet i stedet for at kopiere dem manuelt. Det kræver Node.js.
 
 ```bash
-npm install -g @google/clasp
-clasp login
-cp .clasp.json.example .clasp.json   # indsæt scriptId fra Apps Script-projektet
-clasp push
+npm install -g @google/clasp      # installér clasp
+clasp login                       # log ind med din Google-konto
+cp .clasp.json.example .clasp.json # indsæt projektets Script-id (Projektindstillinger i Apps Script)
+clasp push                        # send filerne i src/ til Apps Script
 ```
 
-Rettelser i koden når ikke ud til brugernes eksisterende kopier. Nye versioner udgives som en ny skabelon.
+Bemærk: Rettelser i koden når ikke ud til brugernes eksisterende kopier. Nye versioner udgives som en ny version af skabelonen.
 
 ## Licens
 
