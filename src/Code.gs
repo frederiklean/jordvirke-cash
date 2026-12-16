@@ -94,7 +94,12 @@ function visImportDialog() {
  */
 function analyserCsv(tekst, rettelser) {
   var a = analyser_(tekst, rettelser);
-  if (a.fejl) return { fejl: a.fejl, overskrifter: a.overskrifter || [], mapping: a.mapping || null };
+  if (a.fejl) {
+    return {
+      fejl: a.fejl, overskrifter: a.overskrifter || [], mapping: a.mapping || null,
+      raaEksempel: raaEksempel_(a.data, a.overskrifter)
+    };
+  }
   var rk = a.raekker;
   var eksempel = rk.slice(0, 5).concat(rk.length > 8 ? rk.slice(-3) : rk.slice(5));
   return {
@@ -112,8 +117,15 @@ function analyserCsv(tekst, rettelser) {
     eksempel: eksempel.map(function (r) {
       return { dato: fmtDato_(r.dato), tekst: r.tekst, beloeb: r.beloeb, saldo: r.saldo };
     }),
-    advarsler: a.advarsler
+    advarsler: a.advarsler,
+    raaEksempel: raaEksempel_(a.data, a.overskrifter)
   };
+}
+
+/** De første tre rækker af filen, som de står, til kolonnevalget i dialogen. */
+function raaEksempel_(data, overskrifter) {
+  if (!data || !overskrifter) return [];
+  return data.slice(0, 3).map(function (r) { return padRaekke_(r, overskrifter.length); });
 }
 
 /**
@@ -224,16 +236,16 @@ function analyser_(tekst, rettelser) {
   }
 
   if (mapping.dato < 0) {
-    return { fejl: 'Ingen dato-kolonne fundet. Vælg den manuelt.', overskrifter: overskrifter, mapping: mapping };
+    return { fejl: 'Ingen dato-kolonne fundet. Vælg den manuelt.', overskrifter: overskrifter, mapping: mapping, data: data };
   }
   if (mapping.beloeb < 0 && (mapping.ind < 0 || mapping.ud < 0)) {
-    return { fejl: 'Ingen beløb-kolonne fundet. Vælg den manuelt.', overskrifter: overskrifter, mapping: mapping };
+    return { fejl: 'Ingen beløb-kolonne fundet. Vælg den manuelt.', overskrifter: overskrifter, mapping: mapping, data: data };
   }
 
   var datoVaerdier = data.map(function (r) { return celle_(r, mapping.dato); });
   var datoformat = findDatoformat_(datoVaerdier);
   if (!datoformat) {
-    return { fejl: 'Datoformatet kunne ikke genkendes.', overskrifter: overskrifter, mapping: mapping };
+    return { fejl: 'Datoformatet kunne ikke genkendes.', overskrifter: overskrifter, mapping: mapping, data: data };
   }
 
   var beloebKol = mapping.beloeb >= 0 ? [mapping.beloeb] : [mapping.ind, mapping.ud];

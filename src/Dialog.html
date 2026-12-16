@@ -30,7 +30,7 @@
     input[type=text], select { width: 100%; padding: 5px; font-size: 13px; box-sizing: border-box; }
 
     /* Spørgsmål */
-    .spoergsmaal { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; }
+    .spoergsmaal { display: flex; align-items: center; gap: 12px; margin: 6px 0 6px; }
     .spoergsmaal .tekst { font-size: 18px; font-weight: bold; color: #333; margin-right: 6px; }
     button.valg { min-width: 70px; }
     button.valg.aktiv { background: #356853; color: #fff; border-color: #356853; }
@@ -38,10 +38,16 @@
 
     /* Kolonnevalg */
     .kolonner { border: 1px solid #e0e0e0; border-radius: 4px; padding: 10px 12px; margin: 6px 0 4px; background: #fafafa; }
-    .oversigt { margin: 0 0 10px; line-height: 1.6; }
-    .oversigt span { display: inline-block; background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 0 6px; margin: 0 4px 4px 0; }
-    .roller { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; }
-    .roller label { display: block; font-size: 11px; color: #666; margin-bottom: 2px; }
+    .kolonnetabel { overflow-x: auto; }
+    .kolonnetabel table { min-width: 100%; width: auto; }
+    .kolonnetabel th { background: #356853; color: #fff; font-weight: bold; vertical-align: top; min-width: 130px; }
+    .kolonnetabel th select { margin-top: 4px; font-weight: normal; }
+    .kolonnetabel th select.valgt { background: #d9ead3; }
+    .kolonnetabel tr.bankoverskrift td { font-style: italic; color: #666; background: #f3f3f3; }
+    .kolonnetabel td { white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; background: #fff; }
+    .paamindelse { margin: 16px 0 0; color: #555; }
+    .hjaelp { text-align: center; margin-top: 12px; font-size: 12px; }
+    .hjaelp a { color: #666; }
 
     /* Tabel */
     table { border-collapse: collapse; width: 100%; margin-top: 4px; }
@@ -83,6 +89,7 @@
       <datalist id="bankliste"></datalist>
     </div>
 
+    <p class="paamindelse">Importen har brug for korrekt: <b>Dato</b>, <b>Tekst</b>, <b>Beløb</b> og <b>Saldo</b>.</p>
     <div class="spoergsmaal">
       <span class="tekst">Ser importen rigtig ud?</span>
       <button type="button" class="valg" id="ja" onclick="svarJa()">Ja</button>
@@ -91,17 +98,12 @@
     </div>
 
     <div class="kolonner skjult" id="kolonner">
-      <div class="lille">Kolonnerne i din fil:</div>
-      <div class="oversigt" id="oversigt"></div>
-      <div class="lille" style="margin-bottom:6px">Vælg, hvilken kolonne der indeholder hvad. Eksemplerne nedenfor opdateres med det samme. Klik derefter "Ja".</div>
-      <div class="roller">
-        <div><label>Dato</label><select data-rolle="dato"></select></div>
-        <div><label>Tekst</label><select data-rolle="tekst"></select></div>
-        <div><label>Beløb (én kolonne med fortegn)</label><select data-rolle="beloeb"></select></div>
-        <div><label>Saldo</label><select data-rolle="saldo"></select></div>
-        <div><label>Ind (kun ved to kolonner)</label><select data-rolle="ind"></select></div>
-        <div><label>Ud (kun ved to kolonner)</label><select data-rolle="ud"></select></div>
-        <div><label>Transaktions-ID</label><select data-rolle="id"></select></div>
+      <div class="lille" style="margin-bottom:6px">Vælg for hver kolonne i din fil, hvad den indeholder. Eksemplerne nedenfor opdateres med det samme. Klik derefter "Ja".</div>
+      <div class="kolonnetabel">
+        <table>
+          <thead><tr id="kolonnehoved"></tr></thead>
+          <tbody id="kolonnedata"></tbody>
+        </table>
       </div>
     </div>
 
@@ -125,6 +127,9 @@
     <button type="button" id="annuller" onclick="google.script.host.close()">Annullér</button>
     <button type="button" id="importer" class="primaer" disabled onclick="importer()">Importér</button>
   </div>
+  <div class="hjaelp">
+    <a href="https://wa.me/+4531364700" target="_blank" rel="noopener">HJÆLP, det virker ikke (skriv til Frederik)</a>
+  </div>
 
 <script>
   var csvTekst = '';
@@ -132,6 +137,17 @@
   var overskrifter = [];
   var mapping = null;
   var antal = 0;
+  var raaEksempel = [];
+  var KOLONNEROLLER = [
+    { v: '', t: 'Ingenting' },
+    { v: 'dato', t: 'Dato' },
+    { v: 'tekst', t: 'Tekst' },
+    { v: 'beloeb', t: 'Beløb' },
+    { v: 'saldo', t: 'Saldo' },
+    { v: 'ind', t: 'Ind (beløb ind)' },
+    { v: 'ud', t: 'Ud (beløb ud)' },
+    { v: 'id', t: 'Transaktions-ID' }
+  ];
 
   document.getElementById('fil').addEventListener('change', function (e) {
     var fil = e.target.files[0];
@@ -171,6 +187,7 @@
     document.getElementById('trin2').classList.remove('skjult');
     if (r.overskrifter && r.overskrifter.length) {
       overskrifter = r.overskrifter;
+      raaEksempel = r.raaEksempel || [];
       fyldKolonner(r.mapping);
     }
     mapping = r.mapping;
@@ -222,26 +239,50 @@
     vis('eksempel', html);
   }
 
+  // Kolonnevalget: én kolonne pr. kolonne i filen, med en dropdown for hvad den indeholder
   function fyldKolonner(m) {
-    vis('oversigt', overskrifter.map(function (h, i) {
-      return '<span>' + esc(kolNavn(i)) + ': ' + esc(h || '(uden navn)') + '</span>';
-    }).join(''));
-    document.querySelectorAll('select[data-rolle]').forEach(function (sel) {
-      var rolle = sel.getAttribute('data-rolle');
-      var html = '<option value="-1">(ingen)</option>';
-      overskrifter.forEach(function (h, i) {
-        html += '<option value="' + i + '">' + esc(kolNavn(i) + ': ' + (h || '(uden navn)')) + '</option>';
-      });
-      sel.innerHTML = html;
-      sel.value = m && m[rolle] !== undefined ? String(m[rolle]) : '-1';
-      sel.onchange = function () { analyser(hentRettelser()); };
+    var rolleFor = {};
+    if (m) KOLONNEROLLER.forEach(function (r) { if (r.v && m[r.v] >= 0) rolleFor[m[r.v]] = r.v; });
+    var hoved = '';
+    overskrifter.forEach(function (h, i) {
+      var valgt = rolleFor[i] || '';
+      hoved += '<th>' + kolNavn(i) + '<select data-kol="' + i + '"' + (valgt ? ' class="valgt"' : '') + '>' +
+        KOLONNEROLLER.map(function (r) {
+          return '<option value="' + r.v + '"' + (r.v === valgt ? ' selected' : '') + '>' + esc(r.t) + '</option>';
+        }).join('') + '</select></th>';
     });
+    vis('kolonnehoved', hoved);
+    var krop = '<tr class="bankoverskrift">' + overskrifter.map(function (h) {
+      return '<td title="Overskrift i filen">' + esc(h || '(uden navn)') + '</td>';
+    }).join('') + '</tr>';
+    raaEksempel.forEach(function (raekke) {
+      krop += '<tr>' + raekke.map(function (c) { return '<td title="' + esc(c) + '">' + esc(c) + '</td>'; }).join('') + '</tr>';
+    });
+    vis('kolonnedata', krop);
+    document.querySelectorAll('select[data-kol]').forEach(function (sel) {
+      sel.onchange = function () { kolonneAendret(sel); };
+    });
+  }
+
+  // En rolle kan kun bruges af én kolonne. Beløb udelukker Ind/Ud og omvendt.
+  function kolonneAendret(sel) {
+    var rolle = sel.value;
+    document.querySelectorAll('select[data-kol]').forEach(function (andet) {
+      if (andet === sel || !rolle) return;
+      var r = andet.value;
+      if (r === rolle || (rolle === 'beloeb' && (r === 'ind' || r === 'ud')) ||
+          ((rolle === 'ind' || rolle === 'ud') && r === 'beloeb')) {
+        andet.value = '';
+      }
+    });
+    analyser(hentRettelser());
   }
 
   function hentRettelser() {
     var r = {};
-    document.querySelectorAll('select[data-rolle]').forEach(function (sel) {
-      r[sel.getAttribute('data-rolle')] = Number(sel.value);
+    KOLONNEROLLER.forEach(function (x) { if (x.v) r[x.v] = -1; });
+    document.querySelectorAll('select[data-kol]').forEach(function (sel) {
+      if (sel.value) r[sel.value] = Number(sel.getAttribute('data-kol'));
     });
     return r;
   }
