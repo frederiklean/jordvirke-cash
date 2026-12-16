@@ -2,7 +2,7 @@
 
 ## [Ikke udgivet] – v1.0
 
-- Terminologi: "Actuals" hedder nu "Realiseret", "Overhead" hedder "Faste udgifter", og Indtægter/Udgifter er på dansk
+- Terminologi: "Actuals" hedder nu "Realiseret", "Overhead" hedder "Fællesudgifter", og Indtægter/Udgifter er på dansk
 - Ens gul farve på alle inputfelter
 - Ny Intro-fane
 - Automatisk import af bankudskrifter (CSV): menuen ❇️ Importér Bankudskrift. Genkender separator, tegnsæt, overskrifter, dato- og talformat, springer dubletter og reserverede poster over, kontrollerer saldoen og gemmer rådata i en skjult fane
