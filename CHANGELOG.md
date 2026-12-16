@@ -5,7 +5,7 @@
 - Terminologi: "Actuals" hedder nu "Realiseret", "Overhead" hedder "Faste udgifter", og Indtægter/Udgifter er på dansk
 - Ens gul farve på alle inputfelter
 - Ny Intro-fane
-- Automatisk import af bankudskrifter (CSV): menuen Realiseret → Importér bankudskrift. Genkender separator, tegnsæt, overskrifter, dato- og talformat, springer dubletter og reserverede poster over, kontrollerer saldoen og gemmer rådata i en skjult fane
+- Automatisk import af bankudskrifter (CSV): menuen ❇️ Importér Bankudskrift. Genkender separator, tegnsæt, overskrifter, dato- og talformat, springer dubletter og reserverede poster over, kontrollerer saldoen og gemmer rådata i en skjult fane
 - Realiseret har nye skjulte kolonner: Transaktions-ID, Bank og Importeret
 - Månedsmarkør flyttet til bundet script med `onOpen` (under udvikling)
 

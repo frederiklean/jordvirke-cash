@@ -71,8 +71,8 @@ var DATOFORMATER = [
 
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('Realiseret')
-    .addItem('Importér bankudskrift (CSV)', 'visImportDialog')
+    .createMenu('❇️ Importér Bankudskrift')
+    .addItem('Vælg CSV-fil fra netbanken …', 'visImportDialog')
     .addToUi();
 }
 
