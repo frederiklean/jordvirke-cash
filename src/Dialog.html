@@ -38,13 +38,15 @@
 
     /* Kolonnevalg */
     .kolonner { border: 1px solid #e0e0e0; border-radius: 4px; padding: 10px 12px; margin: 6px 0 4px; background: #fafafa; }
-    .kolonnetabel { overflow-x: auto; }
-    .kolonnetabel table { min-width: 100%; width: auto; }
-    .kolonnetabel th { background: #356853; color: #fff; font-weight: bold; vertical-align: top; min-width: 130px; }
-    .kolonnetabel th select { margin-top: 4px; font-weight: normal; }
+    .kolonnetabel { overflow-x: auto; padding-bottom: 4px; }
+    .kolonnetabel table { width: auto; min-width: 100%; table-layout: fixed; }
+    .kolonnetabel th, .kolonnetabel td { width: 118px; min-width: 118px; max-width: 118px; }
+    .kolonnetabel th { background: #356853; color: #fff; font-weight: bold; vertical-align: top; font-size: 12px; }
+    .kolonnetabel th select { margin-top: 4px; font-weight: normal; font-size: 12px; padding: 3px; }
     .kolonnetabel th select.valgt { background: #d9ead3; }
-    .kolonnetabel tr.bankoverskrift td { font-style: italic; color: #666; background: #f3f3f3; }
-    .kolonnetabel td { white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; background: #fff; }
+    .kolonnetabel tr.bankoverskrift td { color: #666; background: #f3f3f3; }
+    .kolonnetabel td { font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff; font-size: 12px; }
+    #scrollhint { font-size: 11px; color: #356853; text-align: right; margin-top: 2px; }
     .paamindelse { margin: 16px 0 0; color: #555; }
     .hjaelp { text-align: center; margin-top: 12px; font-size: 12px; }
     .hjaelp a { color: #666; }
@@ -98,13 +100,14 @@
     </div>
 
     <div class="kolonner skjult" id="kolonner">
-      <div class="lille" style="margin-bottom:6px">Vælg for hver kolonne i din fil, hvad den indeholder. Eksemplerne nedenfor opdateres med det samme. Klik derefter "Ja".</div>
+      <div class="lille" style="margin-bottom:6px">Vælg for hver kolonne i din fil, hvad den indeholder. Under kolonnetitlerne ses bankens overskrift og de to første transaktioner fra eksemplerne nedenfor, som de står i filen. Klik derefter "Ja".</div>
       <div class="kolonnetabel">
         <table>
           <thead><tr id="kolonnehoved"></tr></thead>
           <tbody id="kolonnedata"></tbody>
         </table>
       </div>
+      <div id="scrollhint" class="skjult">Scroll til højre for flere kolonner →</div>
     </div>
 
     <h4>Eksempler på genkendte transaktioner</h4>
@@ -262,6 +265,12 @@
     document.querySelectorAll('select[data-kol]').forEach(function (sel) {
       sel.onchange = function () { kolonneAendret(sel); };
     });
+    opdaterScrollhint();
+  }
+
+  function opdaterScrollhint() {
+    var t = document.querySelector('.kolonnetabel');
+    document.getElementById('scrollhint').classList.toggle('skjult', t.scrollWidth <= t.clientWidth + 2);
   }
 
   // En rolle kan kun bruges af én kolonne. Beløb udelukker Ind/Ud og omvendt.
@@ -313,6 +322,7 @@
   function aabnKolonner() {
     document.getElementById('kolonner').classList.remove('skjult');
     document.getElementById('nej').classList.add('aktiv');
+    opdaterScrollhint();
   }
 
   // Når kolonnerne ændres, skal der svares "Ja" igen

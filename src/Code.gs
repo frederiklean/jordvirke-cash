@@ -118,14 +118,18 @@ function analyserCsv(tekst, rettelser) {
       return { dato: fmtDato_(r.dato), tekst: r.tekst, beloeb: r.beloeb, saldo: r.saldo };
     }),
     advarsler: a.advarsler,
-    raaEksempel: raaEksempel_(a.data, a.overskrifter)
+    raaEksempel: raaEksempel_(a.data, a.overskrifter, rk.slice(0, 2).map(function (r) { return r.linje - a.foersteDataLinje; }))
   };
 }
 
-/** De første tre rækker af filen, som de står, til kolonnevalget i dialogen. */
-function raaEksempel_(data, overskrifter) {
+/**
+ * Rækker fra filen, som de står, til kolonnevalget i dialogen.
+ * Med indeks vises de samme transaktioner som i eksempeltabellen, ellers de to første rækker.
+ */
+function raaEksempel_(data, overskrifter, indeks) {
   if (!data || !overskrifter) return [];
-  return data.slice(0, 3).map(function (r) { return padRaekke_(r, overskrifter.length); });
+  var raekker = indeks && indeks.length ? indeks.map(function (i) { return data[i]; }) : data.slice(0, 2);
+  return raekker.filter(Boolean).map(function (r) { return padRaekke_(r, overskrifter.length); });
 }
 
 /**
