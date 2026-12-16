@@ -79,7 +79,7 @@ function onOpen() {
 function visImportDialog() {
   var html = HtmlService.createHtmlOutputFromFile('Dialog')
     .setWidth(900)
-    .setHeight(640);
+    .setHeight(720);
   SpreadsheetApp.getUi().showModalDialog(html, 'Importér bankudskrift');
 }
 

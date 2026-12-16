@@ -8,36 +8,67 @@
 <head>
   <base target="_top">
   <style>
-    body { font-family: Arial, sans-serif; font-size: 13px; color: #333; margin: 0; padding: 16px 20px; }
+    body { font-family: Arial, sans-serif; font-size: 13px; color: #333; margin: 0; padding: 16px 20px 20px; }
     h3 { margin: 0 0 8px; font-size: 15px; color: #356853; }
+    h4 { margin: 18px 0 6px; font-size: 16px; color: #333; }
     .trin { margin-bottom: 16px; }
     .info { background: #f3f3f3; padding: 8px 10px; border-radius: 4px; margin: 8px 0; }
     .advarsel { background: #fce8b2; padding: 6px 10px; border-radius: 4px; margin: 4px 0; }
     .fejl { background: #f4c7c3; padding: 8px 10px; border-radius: 4px; margin: 8px 0; }
     .ok { background: #d9ead3; padding: 8px 10px; border-radius: 4px; margin: 8px 0; }
-    .roller { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; margin: 8px 0; }
-    .roller label { display: block; font-size: 11px; color: #666; margin-bottom: 2px; }
-    select, input[type=text] { width: 100%; padding: 4px; font-size: 13px; box-sizing: border-box; }
-    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
-    th, td { border-bottom: 1px solid #e0e0e0; padding: 4px 6px; text-align: left; }
-    th { background: #356853; color: #fff; font-weight: bold; }
-    td.tal { text-align: right; font-variant-numeric: tabular-nums; }
-    tr.skille td { text-align: center; color: #999; }
-    .knapper { margin-top: 14px; text-align: right; }
-    button { padding: 7px 16px; font-size: 13px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; margin-left: 6px; }
-    button.primaer { background: #356853; color: #fff; border-color: #356853; }
-    button:disabled { opacity: 0.5; cursor: default; }
-    .skjult { display: none; }
     .lille { font-size: 11px; color: #666; }
+    .skjult { display: none !important; }
+
+    /* Filvalg */
+    .filvalg { display: flex; align-items: center; gap: 12px; }
+    #fil { display: none; }
+    #filnavn { color: #666; }
+
+    /* Bank */
+    .bank { margin: 10px 0 4px; max-width: 360px; }
+    .bank label { display: block; font-weight: bold; margin-bottom: 4px; }
+    input[type=text], select { width: 100%; padding: 5px; font-size: 13px; box-sizing: border-box; }
+
+    /* Spørgsmål */
+    .spoergsmaal { display: flex; align-items: center; gap: 12px; margin: 16px 0 6px; }
+    .spoergsmaal .tekst { font-size: 18px; font-weight: bold; color: #333; margin-right: 6px; }
+    button.valg { min-width: 70px; }
+    button.valg.aktiv { background: #356853; color: #fff; border-color: #356853; }
+    #bekraeftet { color: #356853; font-weight: bold; }
+
+    /* Kolonnevalg */
+    .kolonner { border: 1px solid #e0e0e0; border-radius: 4px; padding: 10px 12px; margin: 6px 0 4px; background: #fafafa; }
+    .oversigt { margin: 0 0 10px; line-height: 1.6; }
+    .oversigt span { display: inline-block; background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 0 6px; margin: 0 4px 4px 0; }
+    .roller { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; }
+    .roller label { display: block; font-size: 11px; color: #666; margin-bottom: 2px; }
+
+    /* Tabel */
+    table { border-collapse: collapse; width: 100%; margin-top: 4px; }
+    th, td { border-bottom: 1px solid #e0e0e0; padding: 4px 6px; text-align: left; }
+    tr.kolbogstav th { background: #e8efe9; color: #356853; font-weight: normal; font-size: 11px; border-bottom: none; }
+    tr.overskrift th { background: #356853; color: #fff; font-weight: bold; }
+    .tal { text-align: right !important; font-variant-numeric: tabular-nums; }
+    tr.skille td { text-align: center; color: #999; }
+
+    /* Knapper */
+    button { padding: 7px 16px; font-size: 13px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; }
+    button.primaer { background: #356853; color: #fff; border-color: #356853; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .knapper { margin-top: 24px; display: flex; justify-content: center; gap: 16px; }
+    .knapper button { padding: 11px 32px; font-size: 15px; min-width: 150px; }
   </style>
 </head>
 <body>
 
   <div class="trin" id="trin1">
     <h3>1. Vælg bankudskrift</h3>
-    <p class="lille">Eksportér kontoudskriften fra din netbank som CSV-fil, og vælg den her.
-      Kolonnerne genkendes automatisk.</p>
-    <input type="file" id="fil" accept=".csv,.txt,text/csv">
+    <p class="lille">Eksportér kontoudskriften fra din netbank som CSV-fil, og vælg den her. Åbn ikke filen i et regneark først.</p>
+    <div class="filvalg">
+      <button type="button" onclick="document.getElementById('fil').click()">Vælg .csv fil</button>
+      <span id="filnavn">Ingen fil valgt</span>
+      <input type="file" id="fil" accept=".csv,.txt,text/csv">
+    </div>
     <div id="status1"></div>
   </div>
 
@@ -46,22 +77,43 @@
     <div class="info" id="opsummering"></div>
     <div id="advarsler"></div>
 
-    <div class="roller">
-      <div><label>Dato</label><select data-rolle="dato"></select></div>
-      <div><label>Tekst</label><select data-rolle="tekst"></select></div>
-      <div><label>Beløb (én kolonne med fortegn)</label><select data-rolle="beloeb"></select></div>
-      <div><label>Saldo</label><select data-rolle="saldo"></select></div>
-      <div><label>Ind (kun ved to kolonner)</label><select data-rolle="ind"></select></div>
-      <div><label>Ud (kun ved to kolonner)</label><select data-rolle="ud"></select></div>
-      <div><label>Transaktions-ID</label><select data-rolle="id"></select></div>
-      <div><label>Bank (vælg eller skriv)</label><input type="text" id="bank" list="bankliste" placeholder="Vælg eller skriv banknavn" autocomplete="off"><datalist id="bankliste"></datalist></div>
+    <div class="bank">
+      <label for="bank">Bank</label>
+      <input type="text" id="bank" list="bankliste" placeholder="Vælg eller skriv banknavn" autocomplete="off">
+      <datalist id="bankliste"></datalist>
     </div>
 
+    <div class="spoergsmaal">
+      <span class="tekst">Ser importen rigtig ud?</span>
+      <button type="button" class="valg" id="ja" onclick="svarJa()">Ja</button>
+      <button type="button" class="valg" id="nej" onclick="svarNej()">Nej</button>
+      <span id="bekraeftet" class="skjult">✓ Klar til import</span>
+    </div>
+
+    <div class="kolonner skjult" id="kolonner">
+      <div class="lille">Kolonnerne i din fil:</div>
+      <div class="oversigt" id="oversigt"></div>
+      <div class="lille" style="margin-bottom:6px">Vælg, hvilken kolonne der indeholder hvad. Eksemplerne nedenfor opdateres med det samme. Klik derefter "Ja".</div>
+      <div class="roller">
+        <div><label>Dato</label><select data-rolle="dato"></select></div>
+        <div><label>Tekst</label><select data-rolle="tekst"></select></div>
+        <div><label>Beløb (én kolonne med fortegn)</label><select data-rolle="beloeb"></select></div>
+        <div><label>Saldo</label><select data-rolle="saldo"></select></div>
+        <div><label>Ind (kun ved to kolonner)</label><select data-rolle="ind"></select></div>
+        <div><label>Ud (kun ved to kolonner)</label><select data-rolle="ud"></select></div>
+        <div><label>Transaktions-ID</label><select data-rolle="id"></select></div>
+      </div>
+    </div>
+
+    <h4>Eksempler på genkendte transaktioner</h4>
     <table>
-      <thead><tr><th>Dato</th><th>Tekst</th><th style="text-align:right">Beløb</th><th style="text-align:right">Saldo</th></tr></thead>
+      <thead>
+        <tr class="kolbogstav" id="kolbogstav"></tr>
+        <tr class="overskrift"><th>Dato</th><th>Tekst</th><th class="tal">Beløb</th><th class="tal">Saldo</th></tr>
+      </thead>
       <tbody id="eksempel"></tbody>
     </table>
-    <p class="lille">Viser de første og sidste rækker. Dubletter, der allerede findes i Realiseret, springes over ved import.</p>
+    <p class="lille">Viser de første og sidste rækker. Transaktioner, der allerede findes i Realiseret, springes over ved import.</p>
   </div>
 
   <div class="trin skjult" id="trin3">
@@ -70,24 +122,27 @@
   </div>
 
   <div class="knapper">
-    <button id="annuller" onclick="google.script.host.close()">Annullér</button>
-    <button id="importer" class="primaer" disabled onclick="importer()">Importér</button>
+    <button type="button" id="annuller" onclick="google.script.host.close()">Annullér</button>
+    <button type="button" id="importer" class="primaer" disabled onclick="importer()">Importér</button>
   </div>
 
 <script>
   var csvTekst = '';
   var filnavn = '';
   var overskrifter = [];
-  var ROLLER = ['dato', 'tekst', 'beloeb', 'saldo', 'ind', 'ud', 'id'];
+  var mapping = null;
+  var antal = 0;
 
   document.getElementById('fil').addEventListener('change', function (e) {
     var fil = e.target.files[0];
     if (!fil) return;
     filnavn = fil.name;
+    document.getElementById('filnavn').textContent = fil.name;
     vis('status1', '<div class="info">Læser filen …</div>');
     var laeser = new FileReader();
     laeser.onload = function () {
       csvTekst = dekod(laeser.result);
+      document.getElementById('bank').value = '';
       analyser(null);
     };
     laeser.onerror = function () { vis('status1', '<div class="fejl">Filen kunne ikke læses.</div>'); };
@@ -104,7 +159,7 @@
   }
 
   function analyser(rettelser) {
-    knap(false);
+    nulstilSvar();
     google.script.run
       .withSuccessHandler(visAnalyse)
       .withFailureHandler(function (err) { vis('status1', '<div class="fejl">Fejl: ' + esc(err.message) + '</div>'); })
@@ -116,28 +171,47 @@
     document.getElementById('trin2').classList.remove('skjult');
     if (r.overskrifter && r.overskrifter.length) {
       overskrifter = r.overskrifter;
-      fyldDropdowns(r.mapping);
+      fyldKolonner(r.mapping);
     }
+    mapping = r.mapping;
+
     if (r.fejl) {
-      vis('opsummering', '');
+      antal = 0;
+      vis('opsummering', 'Filen kunne ikke genkendes automatisk.');
       vis('advarsler', '<div class="fejl">' + esc(r.fejl) + '</div>');
       vis('eksempel', '');
+      vis('kolbogstav', '');
+      // Åbn kolonnevalget direkte, så brugeren kan rette
+      aabnKolonner();
       return;
     }
+    antal = r.antal;
+
+    // Bank
     var bankFelt = document.getElementById('bank');
     document.getElementById('bankliste').innerHTML = (r.bankListe || []).map(function (n) {
       return '<option value="' + esc(n) + '">';
     }).join('');
     if (!bankFelt.value) bankFelt.value = r.bank || '';
-    if (!bankFelt.value && r.bankMuligheder && r.bankMuligheder.length > 1) {
-      bankFelt.placeholder = 'Fx ' + r.bankMuligheder.join(' eller ');
-    }
+    bankFelt.placeholder = r.bankMuligheder && r.bankMuligheder.length > 1
+      ? 'Fx ' + r.bankMuligheder.join(' eller ')
+      : 'Vælg eller skriv banknavn';
+
     vis('opsummering',
       '<b>' + r.antal + ' transaktioner</b> fra ' + r.periode[0] + ' til ' + r.periode[1] +
       (r.sprunget ? ' (' + r.sprunget + ' linjer sprunget over)' : '') +
       '<br><span class="lille">Separator: ' + r.separator + ' · Datoformat: ' + r.datoformat +
       ' · Decimaltegn: ' + r.decimal + (r.bank ? ' · Genkendt som ' + esc(r.bank) : '') + '</span>');
     vis('advarsler', (r.advarsler || []).map(function (a) { return '<div class="advarsel">' + esc(a) + '</div>'; }).join(''));
+
+    // Kolonnebogstaver over eksempeltabellen
+    var beloebKol = mapping.beloeb >= 0 ? kolNavn(mapping.beloeb)
+      : (mapping.ind >= 0 && mapping.ud >= 0 ? kolNavn(mapping.ind) + ' + ' + bogstav(mapping.ud) : '–');
+    vis('kolbogstav',
+      '<th>' + (mapping.dato >= 0 ? kolNavn(mapping.dato) : '–') + '</th>' +
+      '<th>' + (mapping.tekst >= 0 ? kolNavn(mapping.tekst) : '–') + '</th>' +
+      '<th class="tal">' + beloebKol + '</th>' +
+      '<th class="tal">' + (mapping.saldo >= 0 ? kolNavn(mapping.saldo) : '–') + '</th>');
 
     var html = '';
     r.eksempel.forEach(function (e, i) {
@@ -146,18 +220,20 @@
         '</td><td class="tal">' + (e.saldo === null ? '' : kr(e.saldo)) + '</td></tr>';
     });
     vis('eksempel', html);
-    knap(r.antal > 0);
   }
 
-  function fyldDropdowns(mapping) {
+  function fyldKolonner(m) {
+    vis('oversigt', overskrifter.map(function (h, i) {
+      return '<span>' + esc(kolNavn(i)) + ': ' + esc(h || '(uden navn)') + '</span>';
+    }).join(''));
     document.querySelectorAll('select[data-rolle]').forEach(function (sel) {
       var rolle = sel.getAttribute('data-rolle');
       var html = '<option value="-1">(ingen)</option>';
       overskrifter.forEach(function (h, i) {
-        html += '<option value="' + i + '">' + esc(h || ('Kolonne ' + (i + 1))) + '</option>';
+        html += '<option value="' + i + '">' + esc(kolNavn(i) + ': ' + (h || '(uden navn)')) + '</option>';
       });
       sel.innerHTML = html;
-      sel.value = mapping && mapping[rolle] !== undefined ? String(mapping[rolle]) : '-1';
+      sel.value = m && m[rolle] !== undefined ? String(m[rolle]) : '-1';
       sel.onchange = function () { analyser(hentRettelser()); };
     });
   }
@@ -170,6 +246,41 @@
     return r;
   }
 
+  // "Ja": luk kolonnevalget og gør Importér aktiv
+  function svarJa() {
+    if (!antal) return;
+    document.getElementById('kolonner').classList.add('skjult');
+    document.getElementById('ja').classList.add('aktiv');
+    document.getElementById('nej').classList.remove('aktiv');
+    document.getElementById('bekraeftet').classList.remove('skjult');
+    knap(true);
+  }
+
+  // "Nej": vis/skjul kolonnevalget. Importér er inaktiv, indtil der svares "Ja".
+  function svarNej() {
+    var k = document.getElementById('kolonner');
+    if (k.classList.contains('skjult')) aabnKolonner();
+    else {
+      k.classList.add('skjult');
+      document.getElementById('nej').classList.remove('aktiv');
+    }
+    document.getElementById('ja').classList.remove('aktiv');
+    document.getElementById('bekraeftet').classList.add('skjult');
+    knap(false);
+  }
+
+  function aabnKolonner() {
+    document.getElementById('kolonner').classList.remove('skjult');
+    document.getElementById('nej').classList.add('aktiv');
+  }
+
+  // Når kolonnerne ændres, skal der svares "Ja" igen
+  function nulstilSvar() {
+    document.getElementById('ja').classList.remove('aktiv');
+    document.getElementById('bekraeftet').classList.add('skjult');
+    knap(false);
+  }
+
   function importer() {
     var bankFelt = document.getElementById('bank');
     if (!bankFelt.value.trim()) {
@@ -179,15 +290,15 @@
     }
     knap(false);
     document.getElementById('annuller').disabled = true;
-    vis('resultat', '<div class="info">Importerer …</div>');
     document.getElementById('trin3').classList.remove('skjult');
+    vis('resultat', '<div class="info">Importerer …</div>');
     google.script.run
       .withSuccessHandler(visResultat)
       .withFailureHandler(function (err) {
         vis('resultat', '<div class="fejl">Fejl: ' + esc(err.message) + '</div>');
         document.getElementById('annuller').disabled = false;
       })
-      .importerCsv(csvTekst, filnavn, hentRettelser(), document.getElementById('bank').value);
+      .importerCsv(csvTekst, filnavn, hentRettelser(), bankFelt.value);
   }
 
   function visResultat(r) {
@@ -213,6 +324,13 @@
     document.getElementById('importer').classList.add('skjult');
   }
 
+  function bogstav(i) {
+    var s = '';
+    i++;
+    while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+    return s;
+  }
+  function kolNavn(i) { return 'Kolonne ' + bogstav(i); }
   function knap(aktiv) { document.getElementById('importer').disabled = !aktiv; }
   function vis(id, html) { document.getElementById(id).innerHTML = html; }
   function kr(n) {
