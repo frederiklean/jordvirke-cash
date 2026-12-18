@@ -73,6 +73,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('❇️ Importér Bankudskrift')
     .addItem('Vælg CSV-fil fra netbanken …', 'visImportDialog')
+    .addItem('Foreslå kategorier (ud fra nøgleord)', 'foreslaaKategorier')
     .addToUi();
 }
 
@@ -194,8 +195,13 @@ function importerCsv(tekst, filnavn, rettelser, bankNavn) {
 
   gemRaadata_(ss, a, filnavn, bank, nu);
 
+  // Foreslå kategorier ud fra nøgleordene i fanen Kategorier (overskriver aldrig et valg).
+  var auto = nye.length ? anvendRegler_(ss) : { kategoriseret: 0, flere: 0 };
+
   return {
     importeret: nye.length,
+    autoKategoriseret: auto.kategoriseret || 0,
+    autoFlere: auto.flere || 0,
     dubletter: dubletter,
     sprunget: a.sprunget,
     saldoTjek: saldoTjek_(a.raekker),
