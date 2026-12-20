@@ -27,7 +27,7 @@ function foreslaaKategorier() {
 }
 
 /**
- * Læser nøgleord fra Kategorier og udfylder Kategori (og evt. Moms 0 %) i Realiseret
+ * Læser nøgleord fra Kategorier og udfylder Kategori, Tjek (✨) og evt. Moms 0 % i Realiseret
  * for poster, der endnu ikke har en kategori. Overskriver aldrig et valg.
  * @return {{kategoriseret:number, flere:number, regler:number, fejl:(string|undefined)}}
  */
@@ -44,8 +44,8 @@ function anvendRegler_(ss) {
   var n = sidste - 1;
   var data = fane.getRange(2, 1, n, ANTAL_KOL).getValues();
 
-  var kolEF = fane.getRange(2, KOL.KATEGORI, n, 2).getValues();     // Kategori, Moms
-  var kolHI = fane.getRange(2, KOL.NOTE, n, 2).getValues();         // Note, Spørgsmål
+  var kolEG = fane.getRange(2, KOL.KATEGORI, n, 3).getValues();     // Kategori, Tjek, Moms
+  var kolIJ = fane.getRange(2, KOL.NOTE, n, 2).getValues();         // Note, Spørgsmål
   var kategoriseret = 0, flere = 0;
 
   data.forEach(function (r, i) {
@@ -68,22 +68,23 @@ function anvendRegler_(ss) {
 
     var hoved = unikke_(traef.map(function (g) { return g.hoved; }));
     if (hoved.length === 1) {
-      kolEF[i][0] = hoved[0];
+      kolEG[i][0] = hoved[0];
+      kolEG[i][1] = TJEK_FORSLAG;
       var alleMomsfri = traef.every(function (g) { return g.moms === 0; });
-      if (alleMomsfri && kolEF[i][1] === '') kolEF[i][1] = 0;
+      if (alleMomsfri && kolEG[i][2] === '') kolEG[i][2] = 0;
       var forklaring = 'Auto: "' + traef[0].ord + '" → ' + traef[0].navn;
-      kolHI[i][0] = kolHI[i][0] ? kolHI[i][0] + ' | ' + forklaring : forklaring;
-      if (String(kolHI[i][1]).indexOf('Matcher flere') === 0) kolHI[i][1] = '';
+      kolIJ[i][0] = kolIJ[i][0] ? kolIJ[i][0] + ' | ' + forklaring : forklaring;
+      if (String(kolIJ[i][1]).indexOf('Matcher flere') === 0) kolIJ[i][1] = '';
       kategoriseret++;
     } else {
       var spm = 'Matcher flere kategorier: ' + hoved.join(', ');
-      if (!kolHI[i][1] || String(kolHI[i][1]).indexOf('Matcher flere') === 0) kolHI[i][1] = spm;
+      if (!kolIJ[i][1] || String(kolIJ[i][1]).indexOf('Matcher flere') === 0) kolIJ[i][1] = spm;
       flere++;
     }
   });
 
-  fane.getRange(2, KOL.KATEGORI, n, 2).setValues(kolEF);
-  fane.getRange(2, KOL.NOTE, n, 2).setValues(kolHI);
+  fane.getRange(2, KOL.KATEGORI, n, 3).setValues(kolEG);
+  fane.getRange(2, KOL.NOTE, n, 2).setValues(kolIJ);
   return { kategoriseret: kategoriseret, flere: flere, regler: regler.length };
 }
 

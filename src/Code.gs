@@ -16,12 +16,15 @@
 var FANE_REALISERET = 'Realiseret';
 var FANE_RAADATA = 'Import (rådata)';
 
-// Kolonner i Realiseret (1-baseret). G (Moms beløb) har formler og røres ikke.
+// Kolonner i Realiseret (1-baseret). H (Moms beløb) har formler og røres ikke.
+// F (Tjek): ✨ = automatisk forslag, ✔ = valgt eller godkendt af brugeren.
 var KOL = {
-  DATO: 1, TEKST: 2, BELOEB: 3, SALDO: 4, KATEGORI: 5, MOMS: 6, MOMSBELOEB: 7,
-  NOTE: 8, SPOERGSMAAL: 9, SVAR: 10, ID: 11, BANK: 12, IMPORTERET: 13
+  DATO: 1, TEKST: 2, BELOEB: 3, SALDO: 4, KATEGORI: 5, TJEK: 6, MOMS: 7, MOMSBELOEB: 8,
+  NOTE: 9, SPOERGSMAAL: 10, SVAR: 11, ID: 12, BANK: 13, IMPORTERET: 14
 };
-var ANTAL_KOL = 13;
+var ANTAL_KOL = 14;
+var TJEK_FORSLAG = '✨';
+var TJEK_GODKENDT = '✔';
 
 // Kolonneroller og de overskrifter, der genkendes for hver rolle.
 // Nye banker kræver typisk kun, at et ord tilføjes her.
@@ -78,6 +81,31 @@ function onOpen() {
     .addItem('Auto-forslag i "Realiseret" fanen', 'foreslaaKategorier')
     .addToUi();
   markerAktuelMaaned_();
+}
+
+/**
+ * Simpel trigger: når brugeren selv vælger eller retter en kategori i Realiseret,
+ * sættes ✔ i kolonnen Tjek. Sletter brugeren kategorien, ryddes Tjek.
+ * Scriptets egne skrivninger (import, forslag) udløser ikke onEdit.
+ */
+function onEdit(e) {
+  try {
+    if (!e || !e.range) return;
+    var ark = e.range.getSheet();
+    if (ark.getName() !== FANE_REALISERET) return;
+    var r = e.range;
+    var forsteKol = r.getColumn(), sidsteKol = forsteKol + r.getNumColumns() - 1;
+    if (KOL.KATEGORI < forsteKol || KOL.KATEGORI > sidsteKol) return;
+    var forsteRaekke = Math.max(r.getRow(), 2);
+    var sidsteRaekke = r.getRow() + r.getNumRows() - 1;
+    if (sidsteRaekke < forsteRaekke) return;
+    var antal = sidsteRaekke - forsteRaekke + 1;
+    var kat = ark.getRange(forsteRaekke, KOL.KATEGORI, antal, 1).getValues();
+    var tjek = kat.map(function (k) { return [String(k[0]).trim() ? TJEK_GODKENDT : '']; });
+    ark.getRange(forsteRaekke, KOL.TJEK, antal, 1).setValues(tjek);
+  } catch (err) {
+    console.warn('onEdit fejlede: ' + err);
+  }
 }
 
 function visImportDialog() {
