@@ -347,6 +347,7 @@
     if (r.dubletter) html += '<br>' + r.dubletter + ' fandtes allerede og blev sprunget over.';
     if (r.autoKategoriseret) html += '<br>' + r.autoKategoriseret + ' fik automatisk en kategori ud fra nøgleordene i fanen Kategorier.';
     if (r.autoFlere) html += '<br>' + r.autoFlere + ' matcher flere kategorier – se kolonnen "Spørgsmål".';
+    if (r.autoKategoriseret || r.autoFlere) html += '<br><span class="lille">Kun linjer uden kategori i Realiseret er medtaget i forslagene.</span>';
     if (r.sprunget) html += '<br>' + r.sprunget + ' linjer uden gyldig dato eller med status "reserveret" blev sprunget over.';
     html += '</div>';
     var s = r.saldoTjek;

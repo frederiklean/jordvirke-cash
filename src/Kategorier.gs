@@ -22,6 +22,7 @@ function foreslaaKategorier() {
   var tekst = res.kategoriseret + ' poster fik en kategori.';
   if (res.flere) tekst += '\n' + res.flere + ' poster matcher flere kategorier – se kolonnen "Spørgsmål".';
   if (!res.regler) tekst = 'Der er ingen nøgleord i fanen Kategorier endnu.';
+  tekst += '\n\nKun linjer uden kategori i Realiseret er medtaget. Kategorier, der allerede er angivet, ændres ikke.';
   ui.alert('Foreslå kategorier', tekst, ui.ButtonSet.OK);
 }
 
