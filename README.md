@@ -3,7 +3,7 @@
 **Formål:** Apps Script-koden i dette repo tilføjer følgende funktioner til Likviditetsskabelonen:
 
 - **Automatisk import af realiserede banktal** via kontoudskrift (CSV) til fanen Realiseret
-- **Automatisk markering af aktuel måned** i fanen Budget (endnu ikke implementeret)
+- **Automatisk markering af aktuel måned** i fanen Budget, når arket åbnes
 
 ## Om skabelonen
 
@@ -36,7 +36,7 @@ Brugere af skabelonen skal ikke gøre noget: Koden følger automatisk med, når 
 Vil du selv lægge koden ind i et ark, så kopiér filerne manuelt:
 
 1. Åbn arket, og vælg **Udvidelser → Apps Script**.
-2. Erstat indholdet af `Code.gs` med [`src/Code.gs`](src/Code.gs).
+2. Erstat indholdet af `Code.gs` med [`src/Code.gs`](src/Code.gs), og tilføj scriptfilerne `Kategorier` og `Maaned` med indholdet af [`src/Kategorier.gs`](src/Kategorier.gs) og [`src/Maaned.gs`](src/Maaned.gs).
 3. Tilføj en HTML-fil med navnet `Dialog`, og indsæt [`src/Dialog.html`](src/Dialog.html).
 4. Slå "Vis manifestfilen appsscript.json" til under ⚙️ Projektindstillinger, og indsæt [`src/appsscript.json`](src/appsscript.json).
 5. Gem, og genindlæs arket. Menuen **❇️ Importér Bankudskrift** vises.

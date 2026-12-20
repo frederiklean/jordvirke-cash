@@ -74,7 +74,10 @@ function onOpen() {
     .createMenu('❇️ Importér Bankudskrift')
     .addItem('Vælg CSV-fil fra netbanken …', 'visImportDialog')
     .addItem('Foreslå kategorier (ud fra nøgleord)', 'foreslaaKategorier')
+    .addSeparator()
+    .addItem('Gå til aktuel måned i Budget', 'gaaTilAktuelMaaned')
     .addToUi();
+  markerAktuelMaaned_();
 }
 
 function visImportDialog() {
