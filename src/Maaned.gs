@@ -2,8 +2,9 @@
  * Jordvirke Likviditetsskabelon – markering af aktuel måned i fanen Budget.
  *
  * Når arket åbnes, får hele kolonnen for den aktuelle måned en tydelig sort
- * ramme. Markeringen fjernes fra de øvrige måneder, og de hvide
- * regnskabsårs-linjer sættes på igen.
+ * ramme, og cellen i række 1 viser "Denne måned". Markeringen fjernes fra de
+ * øvrige måneder, og de hvide regnskabsårs-linjer sættes på igen.
+ * Sort baggrund og hvid skrift i række 1 kommer fra betinget formatering.
  *
  * Copyright (C) 2026 Humu5 Sapien ApS og Jordvirke
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -14,6 +15,9 @@ var MAANED_RAEKKE = 2;          // Række med månedsdatoer (P2 = første måned
 var FOERSTE_MAANED_KOL = 16;    // Kolonne P
 var ANTAL_MAANEDER = 60;        // P til BW
 var MARKOER_FARVE = '#000000';
+var VALG_RAEKKE = 1;            // Række med Budget/Realiseret-dropdown
+// Talformat, der viser "Denne måned" i stedet for værdien. Værdien (Budget/Realiseret) bevares.
+var DENNE_MAANED_FORMAT = '"Denne måned";"Denne måned";"Denne måned";"Denne måned"';
 var AARSLINJE_FARVE = '#ffffff';
 
 /** Kaldes fra onOpen. Fejl må ikke stoppe menuerne. */
@@ -62,7 +66,11 @@ function markerAktuelMaaned() {
     ark.getRange(1, k, hoejde, 1).setBorder(null, true, null, null, null, null, AARSLINJE_FARVE, S.SOLID_THICK);
   }
 
-  // 3. Sort ramme om hele kolonnen for den aktuelle måned.
+  // 3. "Denne måned" i række 1: nulstil alle måneder, og sæt etiketten på den aktuelle.
+  ark.getRange(VALG_RAEKKE, FOERSTE_MAANED_KOL, 1, ANTAL_MAANEDER).setNumberFormat('@');
+  if (kol) ark.getRange(VALG_RAEKKE, kol).setNumberFormat(DENNE_MAANED_FORMAT);
+
+  // 4. Sort ramme om hele kolonnen for den aktuelle måned.
   if (kol) {
     ark.getRange(1, kol, hoejde, 1).setBorder(true, true, true, true, null, null, MARKOER_FARVE, S.SOLID_THICK);
   }

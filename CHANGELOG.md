@@ -10,7 +10,7 @@
 - Realiseret har ny kolonne Tjek (G): tom = ikke tjekket, ✨ = automatisk forslag fra Foreslå kategorier, ✔ = tjekket (vælges altid af brugeren selv)
 - Moms (F) udfyldes automatisk med kategoriens standardmoms fra fanen Kategorier. Satsen står med grå kursiv, indtil linjen er tjekket (✔ i Tjek). En moms, brugeren selv har valgt, overskrives ikke
 - Importdialogen er forenklet: kun antal, periode og eksempler vises. Bank (valgfrit) og kolonnevalg ligger under knappen Ret
-- Aktuel måned markeres i Budget, når arket åbnes (sort ramme om hele månedens kolonne).
+- Aktuel måned markeres i Budget, når arket åbnes (sort ramme om hele månedens kolonne og "Denne måned" med hvid skrift på sort i række 1).
 - Ny menu ✨ Foreslå kategorier: nøgleord i fanen Kategorier kategoriserer banktransaktioner automatisk, både efter import og via menuen. Rører aldrig allerede kategoriserede poster
 - Ny fane Indstillinger: navn, virksomhedsform, regnskabsår, primo saldo, moms og skat styrer Budget
 - Fanen Kategorier er bygget om: underkategorier kan omdøbes, og navnene følger med i Budget. Moms, bogføringskonto og nøgleord pr. underkategori
