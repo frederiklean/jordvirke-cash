@@ -93,8 +93,8 @@
       <div class="lille" id="teknik"></div>
 
       <div class="bank blok">
-        <label for="bank">Bank <span style="font-weight:normal;color:#666">(Vælg eller skriv)</span></label>
-        <input type="text" id="bank" list="bankliste" placeholder="Vælg eller skriv banknavn" autocomplete="off">
+        <label for="bank">Bank <span style="font-weight:normal;color:#666">(valgfrit)</span></label>
+        <input type="text" id="bank" list="bankliste" placeholder="Ukendt bank" autocomplete="off">
         <datalist id="bankliste"></datalist>
       </div>
 
@@ -219,7 +219,7 @@
     if (!bankFelt.value) bankFelt.value = r.bank || '';
     bankFelt.placeholder = r.bankMuligheder && r.bankMuligheder.length > 1
       ? 'Fx ' + r.bankMuligheder.join(' eller ')
-      : 'Vælg eller skriv banknavn';
+      : 'Ukendt bank';
 
     vis('opsummering',
       '<b>' + r.antal + ' transaktioner</b> fra ' + r.periode[0] + ' til ' + r.periode[1] +
@@ -227,8 +227,6 @@
     vis('teknik', 'Separator: ' + r.separator + ' · Datoformat: ' + r.datoformat +
       ' · Decimaltegn: ' + r.decimal + (r.bank ? ' · Genkendt som ' + esc(r.bank) : ''));
     document.getElementById('retknap').classList.remove('skjult');
-    // Kan banken ikke genkendes entydigt, åbnes Ret, så banknavnet kan skrives
-    if (!bankFelt.value.trim()) aabnRet();
     knap(antal > 0);
     vis('advarsler', (r.advarsler || []).map(function (a) { return '<div class="advarsel">' + esc(a) + '</div>'; }).join(''));
 
@@ -323,12 +321,6 @@
 
   function importer() {
     var bankFelt = document.getElementById('bank');
-    if (!bankFelt.value.trim()) {
-      vis('advarsler', '<div class="advarsel">Vælg eller skriv navnet på din bank, før du importerer.</div>');
-      aabnRet();
-      bankFelt.focus();
-      return;
-    }
     knap(false);
     document.getElementById('retknap').disabled = true;
     document.getElementById('trin3').classList.remove('skjult');
@@ -348,7 +340,7 @@
     document.getElementById('ret').classList.add('skjult');
     document.getElementById('luk').classList.remove('skjult');
     if (r.fejl) { vis('resultat', '<div class="fejl">' + esc(r.fejl) + '</div>'); return; }
-    var html = '<div class="ok"><b>' + r.importeret + ' nye transaktioner importeret</b> fra ' + esc(r.bank) + '.';
+    var html = '<div class="ok"><b>' + r.importeret + ' nye transaktioner importeret</b>' + (r.bank && r.bank !== 'Ukendt bank' ? ' fra ' + esc(r.bank) : '') + '.';
     if (r.dubletter) html += '<br>' + r.dubletter + ' fandtes allerede og blev sprunget over.';
     if (r.autoKategoriseret) html += '<br>' + r.autoKategoriseret + ' fik automatisk en kategori ud fra nøgleordene i fanen Kategorier.';
     if (r.autoFlere) html += '<br>' + r.autoFlere + ' matcher flere kategorier – se kolonnen "Spørgsmål".';
