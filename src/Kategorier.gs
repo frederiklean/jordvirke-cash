@@ -73,8 +73,8 @@ function anvendRegler_(ss) {
       kolEG[i][2] = TJEK_FORSLAG;
       var alleMomsfri = traef.every(function (g) { return g.moms === 0; });
       if (kolEG[i][1] === '') {
-        if (alleMomsfri) kolEG[i][1] = 0;
-        else if (std[hoved[0]] !== undefined) kolEG[i][1] = std[hoved[0]];
+        if (alleMomsfri) kolEG[i][1] = momsTekst_(0);
+        else if (std[hoved[0]] !== undefined) kolEG[i][1] = momsTekst_(std[hoved[0]]);
       }
       var forklaring = 'Auto: "' + traef[0].ord + '" → ' + traef[0].navn;
       kolIJ[i][0] = kolIJ[i][0] ? kolIJ[i][0] + ' | ' + forklaring : forklaring;

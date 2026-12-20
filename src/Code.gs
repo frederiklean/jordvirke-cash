@@ -114,7 +114,7 @@ function onEdit(e) {
       var momsVarAuto = moms === '' || (gammelStd !== undefined && moms === gammelStd);
       if (kat) {
         raekke[2] = TJEK_GODKENDT;
-        if (momsVarAuto && std[kat] !== undefined) raekke[1] = std[kat];
+        if (momsVarAuto && std[kat] !== undefined) raekke[1] = momsTekst_(std[kat]);
       } else {
         raekke[2] = '';
         if (momsVarAuto) raekke[1] = '';
@@ -124,6 +124,11 @@ function onEdit(e) {
   } catch (err) {
     console.warn('onEdit fejlede: ' + err);
   }
+}
+
+/** Sats som tekst ("25%"), så Sheets gemmer den som procent og dropdownen genkender den. */
+function momsTekst_(sats) {
+  return Math.round(sats * 100) + '%';
 }
 
 /** Standardmoms pr. hovedkategori fra fanen Kategorier: { 'Afgrøder': 0.25, ... }. */
