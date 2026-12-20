@@ -92,7 +92,7 @@
       <h4>Ret genkendelsen</h4>
       <div class="lille" id="teknik"></div>
 
-      <div class="bank blok">
+      <div class="bank blok skjult" id="bankblok">
         <label for="bank">Bank <span style="font-weight:normal;color:#666">(valgfrit)</span></label>
         <input type="text" id="bank" list="bankliste" placeholder="Ukendt bank" autocomplete="off">
         <datalist id="bankliste"></datalist>
@@ -304,7 +304,10 @@
 
   // "Ret": vis/skjul bank og kolonnevalg
   function skiftRet() {
-    if (document.getElementById('ret').classList.contains('skjult')) aabnRet();
+    if (document.getElementById('ret').classList.contains('skjult')) {
+      document.getElementById('bankblok').classList.remove('skjult');
+      aabnRet();
+    }
     else {
       document.getElementById('ret').classList.add('skjult');
       document.getElementById('retknap').classList.remove('aktiv');
