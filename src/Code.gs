@@ -17,9 +17,9 @@ var FANE_REALISERET = 'Realiseret';
 var FANE_RAADATA = 'Import (rådata)';
 
 // Kolonner i Realiseret (1-baseret). H (Moms beløb) har formler og røres ikke.
-// F (Tjek): ✨ = automatisk forslag, ✔ = valgt eller godkendt af brugeren.
+// G (Tjek): ✨ = automatisk forslag, ✔ = valgt eller godkendt af brugeren.
 var KOL = {
-  DATO: 1, TEKST: 2, BELOEB: 3, SALDO: 4, KATEGORI: 5, TJEK: 6, MOMS: 7, MOMSBELOEB: 8,
+  DATO: 1, TEKST: 2, BELOEB: 3, SALDO: 4, KATEGORI: 5, MOMS: 6, TJEK: 7, MOMSBELOEB: 8,
   NOTE: 9, SPOERGSMAAL: 10, SVAR: 11, ID: 12, BANK: 13, IMPORTERET: 14
 };
 var ANTAL_KOL = 14;
@@ -85,7 +85,8 @@ function onOpen() {
 
 /**
  * Simpel trigger: når brugeren selv vælger eller retter en kategori i Realiseret,
- * sættes ✔ i kolonnen Tjek. Sletter brugeren kategorien, ryddes Tjek.
+ * sættes ✔ i Tjek, og Moms udfyldes med kategoriens standardmoms fra fanen
+ * Kategorier. En moms, brugeren selv har valgt, overskrives ikke.
  * Scriptets egne skrivninger (import, forslag) udløser ikke onEdit.
  */
 function onEdit(e) {
@@ -100,12 +101,40 @@ function onEdit(e) {
     var sidsteRaekke = r.getRow() + r.getNumRows() - 1;
     if (sidsteRaekke < forsteRaekke) return;
     var antal = sidsteRaekke - forsteRaekke + 1;
-    var kat = ark.getRange(forsteRaekke, KOL.KATEGORI, antal, 1).getValues();
-    var tjek = kat.map(function (k) { return [String(k[0]).trim() ? TJEK_GODKENDT : '']; });
-    ark.getRange(forsteRaekke, KOL.TJEK, antal, 1).setValues(tjek);
+    var enkelt = r.getNumRows() === 1 && r.getNumColumns() === 1;
+    var std = standardMoms_(e.source || SpreadsheetApp.getActiveSpreadsheet());
+    var gammelStd = enkelt && e.oldValue !== undefined ? std[String(e.oldValue).trim()] : undefined;
+
+    // Kategori (E), Moms (F), Tjek (G) ligger side om side.
+    var omr = ark.getRange(forsteRaekke, KOL.KATEGORI, antal, 3);
+    var v = omr.getValues();
+    v.forEach(function (raekke) {
+      var kat = String(raekke[0]).trim();
+      var moms = raekke[1];
+      var momsVarAuto = moms === '' || (gammelStd !== undefined && moms === gammelStd);
+      if (kat) {
+        raekke[2] = TJEK_GODKENDT;
+        if (momsVarAuto && std[kat] !== undefined) raekke[1] = std[kat];
+      } else {
+        raekke[2] = '';
+        if (momsVarAuto) raekke[1] = '';
+      }
+    });
+    omr.setValues(v);
   } catch (err) {
     console.warn('onEdit fejlede: ' + err);
   }
+}
+
+/** Standardmoms pr. hovedkategori fra fanen Kategorier: { 'Afgrøder': 0.25, ... }. */
+function standardMoms_(ss) {
+  var kat = ss.getSheetByName('Kategorier');
+  var res = {};
+  if (!kat || kat.getLastRow() < 6) return res;
+  kat.getRange(6, 2, kat.getLastRow() - 5, 3).getValues().forEach(function (r) {
+    if (String(r[1]).trim() === 'Standardmoms' && typeof r[2] === 'number') res[String(r[0]).trim()] = r[2];
+  });
+  return res;
 }
 
 function visImportDialog() {

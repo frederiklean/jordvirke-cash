@@ -27,7 +27,7 @@ function foreslaaKategorier() {
 }
 
 /**
- * Læser nøgleord fra Kategorier og udfylder Kategori, Tjek (✨) og evt. Moms 0 % i Realiseret
+ * Læser nøgleord fra Kategorier og udfylder Kategori, Moms og Tjek (✨) i Realiseret
  * for poster, der endnu ikke har en kategori. Overskriver aldrig et valg.
  * @return {{kategoriseret:number, flere:number, regler:number, fejl:(string|undefined)}}
  */
@@ -44,7 +44,8 @@ function anvendRegler_(ss) {
   var n = sidste - 1;
   var data = fane.getRange(2, 1, n, ANTAL_KOL).getValues();
 
-  var kolEG = fane.getRange(2, KOL.KATEGORI, n, 3).getValues();     // Kategori, Tjek, Moms
+  var kolEG = fane.getRange(2, KOL.KATEGORI, n, 3).getValues();     // Kategori, Moms, Tjek
+  var std = standardMoms_(ss);
   var kolIJ = fane.getRange(2, KOL.NOTE, n, 2).getValues();         // Note, Spørgsmål
   var kategoriseret = 0, flere = 0;
 
@@ -69,9 +70,12 @@ function anvendRegler_(ss) {
     var hoved = unikke_(traef.map(function (g) { return g.hoved; }));
     if (hoved.length === 1) {
       kolEG[i][0] = hoved[0];
-      kolEG[i][1] = TJEK_FORSLAG;
+      kolEG[i][2] = TJEK_FORSLAG;
       var alleMomsfri = traef.every(function (g) { return g.moms === 0; });
-      if (alleMomsfri && kolEG[i][2] === '') kolEG[i][2] = 0;
+      if (kolEG[i][1] === '') {
+        if (alleMomsfri) kolEG[i][1] = 0;
+        else if (std[hoved[0]] !== undefined) kolEG[i][1] = std[hoved[0]];
+      }
       var forklaring = 'Auto: "' + traef[0].ord + '" → ' + traef[0].navn;
       kolIJ[i][0] = kolIJ[i][0] ? kolIJ[i][0] + ' | ' + forklaring : forklaring;
       if (String(kolIJ[i][1]).indexOf('Matcher flere') === 0) kolIJ[i][1] = '';
