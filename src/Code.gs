@@ -84,9 +84,12 @@ function onOpen() {
 }
 
 /**
- * Simpel trigger: når brugeren selv vælger eller retter en kategori i Realiseret,
- * sættes ✔ i Tjek, og Moms udfyldes med kategoriens standardmoms fra fanen
- * Kategorier. En moms, brugeren selv har valgt, overskrives ikke.
+ * Simpel trigger for Realiseret. Tjek (G) viser, hvad brugeren har bekræftet:
+ *   tom = ubehandlet, ✨ = kategori eller moms er automatisk, ✔ = brugeren har valgt begge.
+ * - Kategori (E) vælges: Moms udfyldes med standardmoms, hvis den var tom eller automatisk.
+ *   Tjek bliver ✨, hvis momsen blev udfyldt automatisk, ellers ✔.
+ * - Moms (F) vælges (også samme sats igen): Tjek bliver ✔, når der er en kategori.
+ * - Brugeren kan også selv vælge ✔ i Tjek.
  * Scriptets egne skrivninger (import, forslag) udløser ikke onEdit.
  */
 function onEdit(e) {
@@ -96,14 +99,16 @@ function onEdit(e) {
     if (ark.getName() !== FANE_REALISERET) return;
     var r = e.range;
     var forsteKol = r.getColumn(), sidsteKol = forsteKol + r.getNumColumns() - 1;
-    if (KOL.KATEGORI < forsteKol || KOL.KATEGORI > sidsteKol) return;
+    var kategoriRoert = forsteKol <= KOL.KATEGORI && KOL.KATEGORI <= sidsteKol;
+    var momsRoert = forsteKol <= KOL.MOMS && KOL.MOMS <= sidsteKol;
+    if (!kategoriRoert && !momsRoert) return;
     var forsteRaekke = Math.max(r.getRow(), 2);
     var sidsteRaekke = r.getRow() + r.getNumRows() - 1;
     if (sidsteRaekke < forsteRaekke) return;
     var antal = sidsteRaekke - forsteRaekke + 1;
-    var enkelt = r.getNumRows() === 1 && r.getNumColumns() === 1;
+    var enkeltKategori = kategoriRoert && !momsRoert && r.getNumRows() === 1 && r.getNumColumns() === 1;
     var std = standardMoms_(e.source || SpreadsheetApp.getActiveSpreadsheet());
-    var gammelStd = enkelt && e.oldValue !== undefined ? std[String(e.oldValue).trim()] : undefined;
+    var gammelStd = enkeltKategori && e.oldValue !== undefined ? std[String(e.oldValue).trim()] : undefined;
 
     // Kategori (E), Moms (F), Tjek (G) ligger side om side.
     var omr = ark.getRange(forsteRaekke, KOL.KATEGORI, antal, 3);
@@ -111,10 +116,19 @@ function onEdit(e) {
     v.forEach(function (raekke) {
       var kat = String(raekke[0]).trim();
       var moms = raekke[1];
+      if (momsRoert) {
+        // Brugeren har selv valgt moms (evt. sammen med kategori).
+        raekke[2] = kat && moms !== '' ? TJEK_GODKENDT : (kat ? TJEK_FORSLAG : '');
+        return;
+      }
       var momsVarAuto = moms === '' || (gammelStd !== undefined && moms === gammelStd);
       if (kat) {
-        raekke[2] = TJEK_GODKENDT;
-        if (momsVarAuto && std[kat] !== undefined) raekke[1] = momsTekst_(std[kat]);
+        if (momsVarAuto && std[kat] !== undefined) {
+          raekke[1] = momsTekst_(std[kat]);
+          raekke[2] = TJEK_FORSLAG;
+        } else {
+          raekke[2] = TJEK_GODKENDT;
+        }
       } else {
         raekke[2] = '';
         if (momsVarAuto) raekke[1] = '';
