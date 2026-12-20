@@ -7,6 +7,7 @@
 - Ny Intro-fane
 - Automatisk import af bankudskrifter (CSV): menuen ❇️ Importér Bankudskrift. Genkender separator, tegnsæt, overskrifter, dato- og talformat, springer dubletter og reserverede poster over, kontrollerer saldoen og gemmer rådata i en skjult fane
 - Realiseret har nye skjulte kolonner: Transaktions-ID, Bank og Importeret
+- Importdialogen er forenklet: kun antal, periode og eksempler vises. Bank og kolonnevalg ligger under knappen Ret
 - Aktuel måned markeres i Budget, når arket åbnes (tyk mørk understregning i række 2). Nyt menupunkt: Gå til aktuel måned i Budget
 - Foreslå kategorier: nøgleord i fanen Kategorier kategoriserer banktransaktioner automatisk, både efter import og via menuen. Rører aldrig allerede kategoriserede poster
 - Ny fane Indstillinger: navn, virksomhedsform, regnskabsår, primo saldo, moms og skat styrer Budget

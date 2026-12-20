@@ -34,14 +34,10 @@
     .bank label { display: block; font-weight: bold; margin-bottom: 6px; }
     input[type=text], select { width: 100%; padding: 7px 8px; font-size: 13px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
 
-    /* Spørgsmål */
-    .paamindelse { margin: 0 0 10px; color: #555; }
-    .spoergsmaal { display: flex; align-items: center; gap: 12px; }
-    .spoergsmaal .tekst { font-size: 18px; font-weight: bold; color: #333; margin-right: 8px; }
-    button.valg { min-width: 76px; }
-    button.valg.aktiv { background: #356853; color: #fff; border-color: #356853; }
-    #bekraeftet { color: #356853; font-weight: bold; margin-left: 6px; }
-
+    /* Ret */
+    .ret { border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px 18px; margin-top: 20px; background: #fafafa; }
+    .ret .kolonner { border: none; padding: 0; margin-top: 18px; background: none; }
+    button.aktiv { background: #e8efe9; border-color: #356853; color: #356853; }
     /* Kolonnevalg */
     .kolonner { border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px 18px; margin-top: 16px; background: #fafafa; }
     .kolonner > .lille { margin-bottom: 12px; }
@@ -92,31 +88,26 @@
     <div class="info" id="opsummering"></div>
     <div id="advarsler"></div>
 
-    <div class="bank blok">
-      <label for="bank">Bank <span style="font-weight:normal;color:#666">(Vælg eller skriv)</span></label>
-      <input type="text" id="bank" list="bankliste" placeholder="Vælg eller skriv banknavn" autocomplete="off">
-      <datalist id="bankliste"></datalist>
-    </div>
+    <div class="ret skjult" id="ret">
+      <h4>Ret genkendelsen</h4>
+      <div class="lille" id="teknik"></div>
 
-    <div class="blok">
-    <p class="paamindelse">Importen har brug for korrekt: <b>Dato</b>, <b>Tekst</b>, <b>Beløb</b> og <b>Saldo</b>.</p>
-    <div class="spoergsmaal">
-      <span class="tekst">Ser importen rigtig ud?</span>
-      <button type="button" class="valg" id="ja" onclick="svarJa()">Ja</button>
-      <button type="button" class="valg" id="nej" onclick="svarNej()">Nej</button>
-      <span id="bekraeftet" class="skjult">✓ Klar til import</span>
-    </div>
-    </div>
-
-    <div class="kolonner skjult" id="kolonner">
-      <div class="lille">Vælg for hver kolonne i din fil, hvad den indeholder. Under kolonnetitlerne ses bankens overskrift og de to første transaktioner fra eksemplerne nedenfor, som de står i filen. Klik derefter "Ja".</div>
-      <div class="kolonnetabel">
-        <table>
-          <thead><tr id="kolonnehoved"></tr></thead>
-          <tbody id="kolonnedata"></tbody>
-        </table>
+      <div class="bank blok">
+        <label for="bank">Bank <span style="font-weight:normal;color:#666">(Vælg eller skriv)</span></label>
+        <input type="text" id="bank" list="bankliste" placeholder="Vælg eller skriv banknavn" autocomplete="off">
+        <datalist id="bankliste"></datalist>
       </div>
-      <div id="scrollhint" class="skjult">Scroll til højre for flere kolonner →</div>
+
+      <div class="kolonner" id="kolonner">
+        <div class="lille">Importen har brug for <b>Dato</b>, <b>Tekst</b>, <b>Beløb</b> og <b>Saldo</b>. Vælg for hver kolonne i din fil, hvad den indeholder. Under kolonnetitlerne ses bankens overskrift og de to første transaktioner, som de står i filen. Eksemplerne nedenfor opdateres, når du ændrer et valg.</div>
+        <div class="kolonnetabel">
+          <table>
+            <thead><tr id="kolonnehoved"></tr></thead>
+            <tbody id="kolonnedata"></tbody>
+          </table>
+        </div>
+        <div id="scrollhint" class="skjult">Scroll til højre for flere kolonner →</div>
+      </div>
     </div>
 
     <div class="blok">
@@ -138,8 +129,9 @@
   </div>
 
   <div class="knapper">
-    <button type="button" id="annuller" onclick="google.script.host.close()">Annullér</button>
+    <button type="button" id="retknap" class="skjult" onclick="skiftRet()">Ret</button>
     <button type="button" id="importer" class="primaer" disabled onclick="importer()">Importér</button>
+    <button type="button" id="luk" class="skjult" onclick="google.script.host.close()">Luk</button>
   </div>
   <div class="hjaelp">
     <a href="https://wa.me/+4531364700" target="_blank" rel="noopener">HJÆLP, det virker ikke (skriv til Frederik)</a>
@@ -212,8 +204,9 @@
       vis('advarsler', '<div class="fejl">' + esc(r.fejl) + '</div>');
       vis('eksempel', '');
       vis('kolbogstav', '');
-      // Åbn kolonnevalget direkte, så brugeren kan rette
-      aabnKolonner();
+      // Åbn Ret direkte, så brugeren kan vælge kolonnerne
+      document.getElementById('retknap').classList.remove('skjult');
+      aabnRet();
       return;
     }
     antal = r.antal;
@@ -230,9 +223,13 @@
 
     vis('opsummering',
       '<b>' + r.antal + ' transaktioner</b> fra ' + r.periode[0] + ' til ' + r.periode[1] +
-      (r.sprunget ? ' (' + r.sprunget + ' linjer sprunget over)' : '') +
-      '<br><span class="lille">Separator: ' + r.separator + ' · Datoformat: ' + r.datoformat +
-      ' · Decimaltegn: ' + r.decimal + (r.bank ? ' · Genkendt som ' + esc(r.bank) : '') + '</span>');
+      (r.sprunget ? ' (' + r.sprunget + ' linjer sprunget over)' : ''));
+    vis('teknik', 'Separator: ' + r.separator + ' · Datoformat: ' + r.datoformat +
+      ' · Decimaltegn: ' + r.decimal + (r.bank ? ' · Genkendt som ' + esc(r.bank) : ''));
+    document.getElementById('retknap').classList.remove('skjult');
+    // Kan banken ikke genkendes entydigt, åbnes Ret, så banknavnet kan skrives
+    if (!bankFelt.value.trim()) aabnRet();
+    knap(antal > 0);
     vis('advarsler', (r.advarsler || []).map(function (a) { return '<div class="advarsel">' + esc(a) + '</div>'; }).join(''));
 
     // Kolonnebogstaver over eksempeltabellen
@@ -307,66 +304,49 @@
     return r;
   }
 
-  // "Ja": luk kolonnevalget og gør Importér aktiv
-  function svarJa() {
-    if (!antal) return;
-    document.getElementById('kolonner').classList.add('skjult');
-    document.getElementById('ja').classList.add('aktiv');
-    document.getElementById('nej').classList.remove('aktiv');
-    document.getElementById('bekraeftet').classList.remove('skjult');
-    knap(true);
-  }
-
-  // "Nej": vis/skjul kolonnevalget. Importér er inaktiv, indtil der svares "Ja".
-  function svarNej() {
-    var k = document.getElementById('kolonner');
-    if (k.classList.contains('skjult')) aabnKolonner();
+  // "Ret": vis/skjul bank og kolonnevalg
+  function skiftRet() {
+    if (document.getElementById('ret').classList.contains('skjult')) aabnRet();
     else {
-      k.classList.add('skjult');
-      document.getElementById('nej').classList.remove('aktiv');
+      document.getElementById('ret').classList.add('skjult');
+      document.getElementById('retknap').classList.remove('aktiv');
     }
-    document.getElementById('ja').classList.remove('aktiv');
-    document.getElementById('bekraeftet').classList.add('skjult');
-    knap(false);
   }
 
-  function aabnKolonner() {
-    document.getElementById('kolonner').classList.remove('skjult');
-    document.getElementById('nej').classList.add('aktiv');
+  function aabnRet() {
+    document.getElementById('ret').classList.remove('skjult');
+    document.getElementById('retknap').classList.add('aktiv');
     opdaterScrollhint();
   }
 
-  // Når kolonnerne ændres, skal der svares "Ja" igen
-  function nulstilSvar() {
-    document.getElementById('ja').classList.remove('aktiv');
-    document.getElementById('bekraeftet').classList.add('skjult');
-    knap(false);
-  }
+  function nulstilSvar() { knap(false); }
 
   function importer() {
     var bankFelt = document.getElementById('bank');
     if (!bankFelt.value.trim()) {
       vis('advarsler', '<div class="advarsel">Vælg eller skriv navnet på din bank, før du importerer.</div>');
+      aabnRet();
       bankFelt.focus();
       return;
     }
     knap(false);
-    document.getElementById('annuller').disabled = true;
+    document.getElementById('retknap').disabled = true;
     document.getElementById('trin3').classList.remove('skjult');
     vis('resultat', '<div class="info">Importerer …</div>');
     google.script.run
       .withSuccessHandler(visResultat)
       .withFailureHandler(function (err) {
         vis('resultat', '<div class="fejl">Fejl: ' + esc(err.message) + '</div>');
-        document.getElementById('annuller').disabled = false;
+        document.getElementById('retknap').disabled = false;
+        knap(true);
       })
       .importerCsv(csvTekst, filnavn, hentRettelser(), bankFelt.value);
   }
 
   function visResultat(r) {
-    var annuller = document.getElementById('annuller');
-    annuller.disabled = false;
-    annuller.textContent = 'Luk';
+    document.getElementById('retknap').classList.add('skjult');
+    document.getElementById('ret').classList.add('skjult');
+    document.getElementById('luk').classList.remove('skjult');
     if (r.fejl) { vis('resultat', '<div class="fejl">' + esc(r.fejl) + '</div>'); return; }
     var html = '<div class="ok"><b>' + r.importeret + ' nye transaktioner importeret</b> fra ' + esc(r.bank) + '.';
     if (r.dubletter) html += '<br>' + r.dubletter + ' fandtes allerede og blev sprunget over.';
