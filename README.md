@@ -39,7 +39,7 @@ Vil du selv lægge koden ind i et ark, så kopiér filerne manuelt:
 2. Erstat indholdet af `Code.gs` med [`src/Code.gs`](src/Code.gs), og tilføj scriptfilerne `Kategorier` og `Maaned` med indholdet af [`src/Kategorier.gs`](src/Kategorier.gs) og [`src/Maaned.gs`](src/Maaned.gs).
 3. Tilføj en HTML-fil med navnet `Dialog`, og indsæt [`src/Dialog.html`](src/Dialog.html).
 4. Slå "Vis manifestfilen appsscript.json" til under ⚙️ Projektindstillinger, og indsæt [`src/appsscript.json`](src/appsscript.json).
-5. Gem, og genindlæs arket. Menuen **❇️ Importér Bankudskrift** vises.
+5. Gem, og genindlæs arket. Menuerne **🏦 Importér bankudskrift** og **✨ Foreslå kategorier** vises.
 
 ## For udviklere (valgfrit): synkronisering med clasp
 

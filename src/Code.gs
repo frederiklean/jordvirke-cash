@@ -70,12 +70,12 @@ var DATOFORMATER = [
 // ---------------------------------------------------------------------------
 
 function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu('❇️ Importér Bankudskrift')
-    .addItem('Vælg CSV-fil fra netbanken …', 'visImportDialog')
-    .addItem('Foreslå kategorier (ud fra nøgleord)', 'foreslaaKategorier')
-    .addSeparator()
-    .addItem('Gå til aktuel måned i Budget', 'gaaTilAktuelMaaned')
+  var ui = SpreadsheetApp.getUi();
+  ui.createMenu('🏦 Importér bankudskrift')
+    .addItem('Vælg .csv fil til import', 'visImportDialog')
+    .addToUi();
+  ui.createMenu('✨ Foreslå kategorier')
+    .addItem('Auto-forslag i "Realiseret" fanen', 'foreslaaKategorier')
     .addToUi();
   markerAktuelMaaned_();
 }

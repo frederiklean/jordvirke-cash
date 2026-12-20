@@ -24,14 +24,6 @@ function markerAktuelMaaned_() {
   }
 }
 
-/** Menupunkt: markér og gå til aktuel måned. */
-function gaaTilAktuelMaaned() {
-  var kol = markerAktuelMaaned(true);
-  if (!kol) {
-    SpreadsheetApp.getActive().toast('Den aktuelle måned ligger uden for budgettets 60 måneder.', 'Aktuel måned');
-  }
-}
-
 /**
  * Sætter markøren på den aktuelle måned og fjerner den fra de andre.
  * @param {boolean} gaaTil  Aktivér fanen Budget og gå til måneden.
