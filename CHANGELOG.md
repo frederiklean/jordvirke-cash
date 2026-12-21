@@ -4,6 +4,8 @@
 
 - Terminologi: "Actuals" hedder nu "Realiseret", "Overhead" hedder "Fællesudgifter", og Indtægter/Udgifter er på dansk
 - Ens gul farve på alle inputfelter
+- Virksomhedsordningen (enkeltmandsvirksomhed og I/S): den skønnede skat deles i skat af hævninger (pr. ejer: hævninger − indskud + B-skat fra firmakonto, op til ejerens andel af overskuddet) og 22 % virksomhedsskat af opsparet overskud. "Passer din B-skat?" sammenligner med summen
+- Rettet: grå tekst på "Skønnet skat", "Passer din B-skat?" m.fl. ved enkeltmandsvirksomhed
 - Budget: nye gule linjer "Betaling af skyldig moms fra før budgetstart" (under Moms) og "Betaling af skyldig skat fra før budgetstart" (under Skat) med noter om typiske betalingsdatoer
 - Indstillinger: advarsel (med mulighed for at fortryde), hvis regnskabsår eller første budgetår ændres, efter at måneder er sat til Realiseret
 - Budget, Indstillinger og Kategorier er beskyttet med advarsel: retter man i et felt, der ikke er gult, spørger Sheets først. Realiseret er ikke beskyttet
