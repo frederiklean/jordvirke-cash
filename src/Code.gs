@@ -97,6 +97,7 @@ function onEdit(e) {
     if (!e || !e.range) return;
     var r = e.range;
     var ark = r.getSheet();
+    if (ark.getName() === 'Indstillinger') { advarRegnskabsaar_(e); return; }
     if (ark.getName() !== FANE_REALISERET) return;
     var forsteKol = r.getColumn(), sidsteKol = forsteKol + r.getNumColumns() - 1;
     if (forsteKol > KOL.MOMS || sidsteKol < KOL.BELOEB) return;   // kun C–F
@@ -113,6 +114,29 @@ function onEdit(e) {
   } catch (err) {
     console.warn('onEdit fejlede: ' + err);
   }
+}
+
+/**
+ * Advarsel, når regnskabsår (C9) eller første budgetår (C10) ændres, efter at måneder
+ * er sat til "Realiseret" i Budget række 1. Valgene står i faste kolonner og flytter
+ * ikke med, når månederne skifter. Brugeren kan fortryde ændringen.
+ */
+function advarRegnskabsaar_(e) {
+  var r = e.range;
+  if (r.getNumRows() !== 1 || r.getNumColumns() !== 1 || r.getColumn() !== 3) return;
+  if (r.getRow() !== 9 && r.getRow() !== 10) return;
+  var budget = e.source.getSheetByName('Budget');
+  if (!budget) return;
+  var n = budget.getRange('P1:BW1').getValues()[0].filter(function (v) { return v === 'Realiseret'; }).length;
+  if (!n) return;
+  var ui = SpreadsheetApp.getUi();
+  var svar = ui.alert('Advarsel',
+    n + (n === 1 ? ' måned er' : ' måneder er') + ' allerede sat til "Realiseret" i Budget-fanen (række 1).\n\n' +
+    'Valgene står i faste kolonner. Når du ændrer regnskabsår eller første budgetår, flytter månederne, ' +
+    'men valgene bliver stående – og passer derfor ikke længere til de rigtige måneder.\n\n' +
+    'Vil du beholde ændringen? Så husk at rette række 1 i Budget bagefter.',
+    ui.ButtonSet.YES_NO);
+  if (svar === ui.Button.NO) r.setValue(e.oldValue === undefined ? '' : e.oldValue);
 }
 
 /** Del 1 af onEdit: uændret logik for Moms (F), når Kategori (E) vælges. */
