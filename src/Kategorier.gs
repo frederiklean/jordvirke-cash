@@ -2,7 +2,7 @@
  * @OnlyCurrentDoc
  *
  * Jordvirke Likviditetsskabelon – automatisk kategorisering ud fra nøgleord.
- * Reglerne skrives i fanen Kategorier (kolonne "Nøgleord (regler)").
+ * Reglerne skrives i fanen Kategorier (kolonne H "Nøgleord").
  *
  * Copyright (C) 2026 Humu5 Sapien ApS og Jordvirke
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -12,7 +12,7 @@
 var FANE_KATEGORIER = 'Kategorier';
 var KAT_FOERSTE_RAEKKE = 6;   // første datarække i fanen Kategorier
 // Kolonner i Kategorier (1-baseret)
-var KKOL = { HOVED: 1, NAVN: 3, TYPE: 4, MOMS: 5, NOEGLEORD: 7 };  // B = smal indrykningskolonne
+var KKOL = { HOVED: 1, NAVN: 3, TYPE: 4, MOMS: 5, NOEGLEORD: 8 };  // B = smal indrykningskolonne, F = konto, G = konto nr.
 
 /** Menupunkt: kører reglerne på alle poster i Realiseret uden kategori. */
 function foreslaaKategorier() {

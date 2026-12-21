@@ -5,6 +5,8 @@
 - Terminologi: "Actuals" hedder nu "Realiseret", "Overhead" hedder "Fællesudgifter", og Indtægter/Udgifter er på dansk
 - Ens gul farve på alle inputfelter
 - Ny Intro-fane
+- Fanen Kategorier har en ny kolonne "Bogføringskonto nr." (G). Nøgleord til auto-forslag står nu i kolonne H
+- Renter på lån (undtagen kassekredit) betales nu fra bankkontoen hvert kvartal og trækkes fra i likviditeten; lånets saldo falder kun med afdrag
 - Skat for enkeltmandsvirksomhed og I/S: ny indstilling "Skønnet skatteprocent" (40 % som skøn), tjekket "Passer din B-skat?" pr. år, forslag til frivillig indbetaling i december (trækkes fra firmakontoen, hvis B-skat betales derfra) og en kort skatteguide i Intro
 - Fanen Kategorier er ryddet op: ingen tomme rækker mellem kategorier, og underkategorier er rykket ind med en smal kolonne B ligesom i Budget. Underkategorinavne står nu i kolonne C, type i D, moms i E og nøgleord i G
 - Automatisk import af bankudskrifter (CSV): menuen 🏦 Importér bankudskrift. Genkender separator, tegnsæt, overskrifter, dato- og talformat, springer dubletter og reserverede poster over, kontrollerer saldoen og gemmer rådata i en skjult fane
