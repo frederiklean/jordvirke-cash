@@ -4,6 +4,7 @@
 
 - Terminologi: "Actuals" hedder nu "Realiseret", "Overhead" hedder "Fællesudgifter", og Indtægter/Udgifter er på dansk
 - Ens gul farve på alle inputfelter
+- Indstillinger: advarsel (med mulighed for at fortryde), hvis regnskabsår eller første budgetår ændres, efter at måneder er sat til Realiseret
 - Budget, Indstillinger og Kategorier er beskyttet med advarsel: retter man i et felt, der ikke er gult, spørger Sheets først. Realiseret er ikke beskyttet
 - Ny Intro-fane
 - Fanen Kategorier har en ny kolonne "Bogføringskonto nr." (G). Nøgleord til auto-forslag står nu i kolonne H
