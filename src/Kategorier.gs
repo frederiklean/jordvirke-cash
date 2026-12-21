@@ -12,7 +12,7 @@
 var FANE_KATEGORIER = 'Kategorier';
 var KAT_FOERSTE_RAEKKE = 6;   // første datarække i fanen Kategorier
 // Kolonner i Kategorier (1-baseret)
-var KKOL = { HOVED: 1, NAVN: 2, TYPE: 3, MOMS: 4, NOEGLEORD: 6 };
+var KKOL = { HOVED: 1, NAVN: 3, TYPE: 4, MOMS: 5, NOEGLEORD: 7 };  // B = smal indrykningskolonne
 
 /** Menupunkt: kører reglerne på alle poster i Realiseret uden kategori. */
 function foreslaaKategorier() {
@@ -102,7 +102,7 @@ function laesRegler_(kat) {
     var hoved = String(r[KKOL.HOVED - 1] || '').trim();
     var navn = String(r[KKOL.NAVN - 1] || '').trim();
     var type = String(r[KKOL.TYPE - 1] || '').trim();
-    if (!hoved || type === 'Standardmoms') return;                  // tom række eller overskrift
+    if (!hoved || !navn || type === 'Standardmoms') return;                  // tom række eller overskrift
     var moms = typeof r[KKOL.MOMS - 1] === 'number' ? r[KKOL.MOMS - 1] : null;
     String(r[KKOL.NOEGLEORD - 1] || '').split(/[,;\n]/).forEach(function (o) {
       o = normaliserTekst_(o);

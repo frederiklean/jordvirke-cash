@@ -130,8 +130,9 @@ function standardMoms_(ss) {
   var kat = ss.getSheetByName('Kategorier');
   var res = {};
   if (!kat || kat.getLastRow() < 6) return res;
-  kat.getRange(6, 2, kat.getLastRow() - 5, 3).getValues().forEach(function (r) {
-    if (String(r[1]).trim() === 'Standardmoms' && typeof r[2] === 'number') res[String(r[0]).trim()] = r[2];
+  // Kolonner A..E: A = hovedkategori, D = 'Standardmoms' på overskriftsrækker, E = sats.
+  kat.getRange(6, 1, kat.getLastRow() - 5, 5).getValues().forEach(function (r) {
+    if (String(r[3]).trim() === 'Standardmoms' && typeof r[4] === 'number') res[String(r[0]).trim()] = r[4];
   });
   return res;
 }
