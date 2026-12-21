@@ -7,7 +7,8 @@
 - Ny Intro-fane
 - Fanen Kategorier har en ny kolonne "Bogføringskonto nr." (G). Nøgleord til auto-forslag står nu i kolonne H
 - Lånene under Finans har særskilte rækker for Renter og Bidrag, hver med en dropdown for tilskrivning (Månedlig, Kvartalsvis, Årlig) og en sats
-- Rettet: moms fra realiserede måneder tælles nu med i momsbetalingen. Formlen i Realiseret kolonne H (Moms beløb) var rykket ned, da der blev indsat rækker øverst, så de realiserede måneder fik 0 kr. i moms
+- Rettet: moms fra realiserede måneder tælles nu med i momsbetalingen. Budget regner selv momsen ud fra Beløb og DK Moms i Realiseret, så sortering og indsatte rækker ikke kan ødelægge den
+- Realiseret: "Moms beløb" (H) er nu faste tal, som scriptet skriver ved import, auto-forslag, ændring af beløb/kategori/moms og når arket åbnes. Feltet er lyseblåt, mens det opdateres
 - Renter på lån (undtagen kassekredit) betales nu fra bankkontoen hvert kvartal og trækkes fra i likviditeten; lånets saldo falder kun med afdrag
 - Skat for enkeltmandsvirksomhed og I/S: ny indstilling "Skønnet skatteprocent" (40 % som skøn), tjekket "Passer din B-skat?" pr. år, forslag til frivillig indbetaling i december (trækkes fra firmakontoen, hvis B-skat betales derfra) og en kort skatteguide i Intro
 - Fanen Kategorier er ryddet op: ingen tomme rækker mellem kategorier, og underkategorier er rykket ind med en smal kolonne B ligesom i Budget. Underkategorinavne står nu i kolonne C, type i D, moms i E og nøgleord i G
