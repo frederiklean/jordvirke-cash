@@ -16,7 +16,8 @@
 var FANE_REALISERET = 'Realiseret';
 var FANE_RAADATA = 'Import (rådata)';
 
-// Kolonner i Realiseret (1-baseret). H (Moms beløb) har formler og røres ikke.
+// Kolonner i Realiseret (1-baseret). H (Moms beløb) er faste tal, som scriptet skriver
+// (opdaterMomsbeloeb_). Budget bruger dem ikke – den regner selv momsen ud fra C og F.
 // G (Tjek): ✨ = automatisk forslag, ✔ = valgt eller godkendt af brugeren.
 var KOL = {
   DATO: 1, TEKST: 2, BELOEB: 3, SALDO: 4, KATEGORI: 5, MOMS: 6, TJEK: 7, MOMSBELOEB: 8,
@@ -81,43 +82,99 @@ function onOpen() {
     .addItem('Auto-forslag i "Realiseret" fanen', 'foreslaaKategorier')
     .addToUi();
   markerAktuelMaaned_();
+  try { opdaterMomsbeloeb_(SpreadsheetApp.getActiveSpreadsheet()); } catch (err) { console.warn('Moms beløb: ' + err); }
 }
 
 /**
- * Simpel trigger for Realiseret: når brugeren vælger en kategori (E), udfyldes
- * Moms (F) med kategoriens standardmoms, hvis den var tom eller automatisk.
- * Tjek (G) røres ikke: ✨ sættes kun af Foreslå kategorier, og ✔ vælger brugeren selv.
+ * Simpel trigger for Realiseret:
+ * 1) Når brugeren vælger en kategori (E), udfyldes Moms (F) med kategoriens standardmoms,
+ *    hvis den var tom eller automatisk. Tjek (G) røres ikke: ✨ sættes kun af
+ *    Foreslå kategorier, og ✔ vælger brugeren selv.
+ * 2) Når Beløb, Kategori eller Moms (C–F) ændres, regnes Moms beløb (H) ud for rækkerne.
  */
 function onEdit(e) {
   try {
     if (!e || !e.range) return;
     var r = e.range;
-    if (r.getColumn() > KOL.KATEGORI || r.getColumn() + r.getNumColumns() - 1 < KOL.KATEGORI) return;
     var ark = r.getSheet();
     if (ark.getName() !== FANE_REALISERET) return;
+    var forsteKol = r.getColumn(), sidsteKol = forsteKol + r.getNumColumns() - 1;
+    if (forsteKol > KOL.MOMS || sidsteKol < KOL.BELOEB) return;   // kun C–F
     var forsteRaekke = Math.max(r.getRow(), 2);
     var sidsteRaekke = r.getRow() + r.getNumRows() - 1;
     if (sidsteRaekke < forsteRaekke) return;
     var antal = sidsteRaekke - forsteRaekke + 1;
-    var enkelt = r.getNumRows() === 1 && r.getNumColumns() === 1;
-    var std = standardMoms_(e.source || SpreadsheetApp.getActiveSpreadsheet());
-    var gammelStd = enkelt && e.oldValue !== undefined ? std[String(e.oldValue).trim()] : undefined;
-
-    var omr = ark.getRange(forsteRaekke, KOL.KATEGORI, antal, 2);   // Kategori, Moms
-    var v = omr.getValues();
-    var aendret = false;
-    v.forEach(function (raekke) {
-      var kat = String(raekke[0]).trim();
-      var moms = raekke[1];
-      var momsVarAuto = moms === '' || (gammelStd !== undefined && moms === gammelStd);
-      if (!momsVarAuto) return;
-      var ny = kat && std[kat] !== undefined ? momsTekst_(std[kat]) : '';
-      if (ny !== moms) { raekke[1] = ny; aendret = true; }
-    });
-    if (aendret) ark.getRange(forsteRaekke, KOL.MOMS, antal, 1).setValues(v.map(function (x) { return [x[1]]; }));
+    var ss = e.source || SpreadsheetApp.getActiveSpreadsheet();
+    var mange = antal > 50;
+    if (mange) ss.toast('Beregner moms for ' + antal + ' rækker…', 'Moms beløb', 30);
+    if (forsteKol <= KOL.KATEGORI && sidsteKol >= KOL.KATEGORI) udfyldMoms_(e, ark, forsteRaekke, antal);
+    opdaterMomsbeloeb_(ss, forsteRaekke, antal);
+    if (mange) ss.toast('Færdig.', 'Moms beløb', 3);
   } catch (err) {
     console.warn('onEdit fejlede: ' + err);
   }
+}
+
+/** Del 1 af onEdit: uændret logik for Moms (F), når Kategori (E) vælges. */
+function udfyldMoms_(e, ark, forsteRaekke, antal) {
+  var r = e.range;
+  var enkelt = r.getNumRows() === 1 && r.getNumColumns() === 1;
+  var std = standardMoms_(e.source || SpreadsheetApp.getActiveSpreadsheet());
+  var gammelStd = enkelt && e.oldValue !== undefined ? std[String(e.oldValue).trim()] : undefined;
+
+  var omr = ark.getRange(forsteRaekke, KOL.KATEGORI, antal, 2);   // Kategori, Moms
+  var v = omr.getValues();
+  var aendret = false;
+  v.forEach(function (raekke) {
+    var kat = String(raekke[0]).trim();
+    var moms = raekke[1];
+    var momsVarAuto = moms === '' || (gammelStd !== undefined && moms === gammelStd);
+    if (!momsVarAuto) return;
+    var ny = kat && std[kat] !== undefined ? momsTekst_(std[kat]) : '';
+    if (ny !== moms) { raekke[1] = ny; aendret = true; }
+  });
+  if (aendret) ark.getRange(forsteRaekke, KOL.MOMS, antal, 1).setValues(v.map(function (x) { return [x[1]]; }));
+}
+
+/**
+ * Skriver Moms beløb (H) som faste tal: beløb − beløb / (1 + sats).
+ * Sats = DK Moms (F); er F tom, bruges kategoriens standardmoms fra Kategorier.
+ * Faste tal følger rækken ved sortering. Uden forsteRaekke gennemgås alle rækker.
+ * Skriver kun, hvis noget er ændret.
+ */
+function opdaterMomsbeloeb_(ss, forsteRaekke, antal) {
+  var fane = ss.getSheetByName(FANE_REALISERET);
+  if (!fane) return;
+  var sidste = sidsteRaekke_(fane);
+  if (!forsteRaekke) { forsteRaekke = 2; antal = sidste - 1; }
+  forsteRaekke = Math.max(forsteRaekke, 2);
+  antal = Math.min(antal, sidste - forsteRaekke + 1);
+  if (antal < 1) return;
+  var std = standardMoms_(ss);
+  var v = fane.getRange(forsteRaekke, KOL.BELOEB, antal, KOL.MOMSBELOEB - KOL.BELOEB + 1).getValues();  // C..H
+  var aendret = false;
+  var ny = v.map(function (r) {
+    var beloeb = r[0], gl = r[KOL.MOMSBELOEB - KOL.BELOEB];
+    var vaerdi = '';
+    if (typeof beloeb === 'number') {
+      var sats = momsSats_(r[KOL.MOMS - KOL.BELOEB], std[String(r[KOL.KATEGORI - KOL.BELOEB]).trim()]);
+      vaerdi = Math.round((beloeb - beloeb / (1 + sats)) * 100) / 100;
+    }
+    if (vaerdi !== gl) aendret = true;
+    return [vaerdi];
+  });
+  if (aendret) fane.getRange(forsteRaekke, KOL.MOMSBELOEB, antal, 1).setValues(ny);
+}
+
+/** DK Moms-cellen som tal: 0.25, "25%" og "25 %" → 0.25. Tom celle → kategoriens standardmoms. */
+function momsSats_(f, standard) {
+  if (f === '' || f === null || f === undefined) return typeof standard === 'number' ? standard : 0;
+  if (typeof f === 'number') return f;
+  var t = String(f).replace(/\s/g, '').replace(',', '.');
+  var pct = /%$/.test(t);
+  var n = parseFloat(t);
+  if (isNaN(n)) return 0;
+  return pct ? n / 100 : n;
 }
 
 /** Sats som tekst ("25%"), så Sheets gemmer den som procent og dropdownen genkender den. */
@@ -246,7 +303,7 @@ function importerCsv(tekst, filnavn, rettelser, bankNavn) {
     if (alle.length > plads) {
       fane.insertRowsAfter(fane.getMaxRows(), alle.length - plads);
     }
-    // Skriv A–F og H–M. Kolonne G (Moms beløb) har formler og skrives ikke.
+    // Skriv A–G og I–N. Kolonne H (Moms beløb) regnes ud bagefter af opdaterMomsbeloeb_.
     var venstre = alle.map(function (r) { return r.slice(0, KOL.MOMSBELOEB - 1); });
     var hoejre = alle.map(function (r) { return r.slice(KOL.NOTE - 1, ANTAL_KOL); });
     fane.getRange(2, 1, alle.length, venstre[0].length).setValues(venstre);
@@ -257,6 +314,8 @@ function importerCsv(tekst, filnavn, rettelser, bankNavn) {
 
   // Foreslå kategorier ud fra nøgleordene i fanen Kategorier (overskriver aldrig et valg).
   var auto = nye.length ? anvendRegler_(ss) : { kategoriseret: 0, flere: 0 };
+  // Rækkerne er skrevet i ny rækkefølge, så Moms beløb (H) regnes ud for alle.
+  if (nye.length) opdaterMomsbeloeb_(ss);
 
   return {
     importeret: nye.length,

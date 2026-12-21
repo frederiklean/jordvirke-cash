@@ -16,7 +16,9 @@ var KKOL = { HOVED: 1, NAVN: 3, TYPE: 4, MOMS: 5, NOEGLEORD: 8 };  // B = smal i
 
 /** Menupunkt: kører reglerne på alle poster i Realiseret uden kategori. */
 function foreslaaKategorier() {
-  var res = anvendRegler_(SpreadsheetApp.getActiveSpreadsheet());
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var res = anvendRegler_(ss);
+  if (!res.fejl) opdaterMomsbeloeb_(ss);
   var ui = SpreadsheetApp.getUi();
   if (res.fejl) { ui.alert(res.fejl); return; }
   var tekst = res.kategoriseret + ' poster fik en kategori.';
