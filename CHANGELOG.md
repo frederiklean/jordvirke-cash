@@ -9,7 +9,7 @@
 - Rettet: grå tekst på "Skønnet skat", "Passer din B-skat?" m.fl. ved enkeltmandsvirksomhed
 - Budget: nye gule linjer "Betaling af skyldig moms fra før budgetstart" (under Moms) og "Betaling af skyldig skat fra før budgetstart" (under Skat) med noter om typiske betalingsdatoer
 - Indstillinger: advarsel (med mulighed for at fortryde), hvis regnskabsår eller første budgetår ændres, efter at måneder er sat til Realiseret
-- Budget, Indstillinger og Kategorier er beskyttet med advarsel: retter man i et felt, der ikke er gult, spørger Sheets først. Realiseret er ikke beskyttet
+- Beskyttelse med advarsel er fjernet igen: Sheets viste advarslen, hver gang man foldede grupper ud eller sammen. Grå felter = formler (forklaret i Intro); fejl kan fortrydes eller hentes via Versionshistorik
 - Ny Intro-fane
 - Fanen Kategorier har en ny kolonne "Bogføringskonto nr." (G). Nøgleord til auto-forslag står nu i kolonne H
 - Lånene under Finans har særskilte rækker for Renter og Bidrag, hver med en dropdown for tilskrivning (Månedlig, Kvartalsvis, Årlig) og en sats
