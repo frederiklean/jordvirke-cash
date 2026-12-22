@@ -9,13 +9,13 @@ Første gang du klikker på en af dem i din egen kopi, beder Google dig om at go
 
 ## Sådan gør du
 
-1. Klik på **🏦 Importér bankudskrift** eller **✨ Foreslå kategorier**. Google viser *"Godkendelse påkrævet"*. Klik **Fortsæt**.
+1. Klik på **🏦 Importér bankudskrift** eller **✨ Foreslå kategorier**. Google viser *"Godkendelse påkrævet"*. Klik **OK**.
 2. Vælg din Google-konto.
 3. Google viser *"Google har ikke bekræftet denne app"*. Det er normalt for skabeloner, der deles som kopi. Klik **Avanceret** og derefter **Gå til Jordvirke-cash (usikker)**.
-4. Klik **Tillad**.
+4. Sæt flueben ved **alle** punkterne, og klik **Fortsæt** (eller **Tillad**). Scriptet virker kun, hvis alle punkter er valgt.
 5. Klik på menupunktet igen. Nu virker det, og du skal ikke godkende igen.
 
-Knappernes tekst kan være på engelsk, hvis din Google-konto er sat til engelsk (*Continue*, *Advanced*, *Go to Jordvirke-cash (unsafe)*, *Allow*).
+Knappernes tekst kan være på engelsk, hvis din Google-konto er sat til engelsk (*OK*, *Advanced*, *Go to Jordvirke-cash (unsafe)*, *Continue*/*Allow*).
 
 ## Hvorfor er det sikkert?
 
