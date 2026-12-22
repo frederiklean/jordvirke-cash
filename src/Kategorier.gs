@@ -25,6 +25,7 @@ function foreslaaKategorier() {
   if (res.flere) tekst += '\n' + res.flere + ' poster matcher flere kategorier – se kolonnen "Spørgsmål".';
   if (!res.regler) tekst = 'Der er ingen nøgleord i fanen Kategorier endnu.';
   tekst += '\n\nKun linjer uden kategori i Realiseret er medtaget. Kategorier, der allerede er angivet, ændres ikke.';
+  tekst += '\n\nHusk at "Foreslå kategorier" afhænger af, at der er udfyldt "Nøgleord" i fanen Kategorier, som kan genkendes.';
   ui.alert('Foreslå kategorier', tekst, ui.ButtonSet.OK);
 }
 
