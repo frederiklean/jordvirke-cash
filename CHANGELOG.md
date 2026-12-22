@@ -2,6 +2,8 @@
 
 ## [Ikke udgivet] – v1.0
 
+- Rettet: Indtægter/Udgifter Total (række 7–8) manglede lån (udbetaling, renter, bidrag, afdrag) i budgetmåneder; nu giver de altid Netto Pengestrøm
+- B-skat: vejledning i noter, "Skat af overskud", "Passer B-skat? (total)" afrundet til 100 kr.; Intro-tekster forkortet og flettet B:I/B:J
 - Terminologi: "Actuals" hedder nu "Realiseret", "Overhead" hedder "Fællesudgifter", og Indtægter/Udgifter er på dansk
 - Ens gul farve på alle inputfelter
 - Guide til godkendelse af scriptet (docs/godkend-script.md) og henvisning fra Intro
